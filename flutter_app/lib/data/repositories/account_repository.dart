@@ -22,6 +22,7 @@ class AccountRepository extends ChangeNotifier {
   String? _error;
 
   AccountProfile? get profile => _profile;
+  CharacterSlot? get activeCharacter => _profile?.activeCharacter;
   String? get token => _token;
   bool get serverReachable => _serverReachable;
   bool get isBusy => _isBusy;
