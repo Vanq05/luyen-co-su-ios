@@ -6,7 +6,7 @@ import '../pixel_atlas_loader.dart';
 class ProjectileComponent extends PositionComponent {
   ProjectileComponent({
     required Vector2 startPos,
-    required this.angle,
+    required double angle,
     required this.speed,
     required this.maxRange,
     required this.damage,
@@ -17,9 +17,10 @@ class ProjectileComponent extends PositionComponent {
     this.healOnHit = 0,
     this.atlasLoader,
     this.vfxSpriteKey,
-  }) : super(position: startPos.clone(), anchor: Anchor.center, priority: 25);
+  })  : moveAngle = angle,
+        super(position: startPos.clone(), anchor: Anchor.center, priority: 25);
 
-  final double angle;
+  final double moveAngle;
   final double speed;
   final double maxRange;
   final double damage;
@@ -33,7 +34,6 @@ class ProjectileComponent extends PositionComponent {
 
   final Set<String> hitKeys = {};
   double traveled = 0;
-  double _animClock = 0;
   SpriteAnimationComponent? _spriteComp;
 
   @override
@@ -46,7 +46,7 @@ class ProjectileComponent extends PositionComponent {
           animation: sheet.animation,
           size: Vector2(36, 36),
           anchor: Anchor.center,
-          angle: angle,
+          angle: moveAngle,
           paint: Paint()
             ..filterQuality = FilterQuality.none
             ..isAntiAlias = false,
@@ -61,10 +61,9 @@ class ProjectileComponent extends PositionComponent {
   @override
   void update(double dt) {
     super.update(dt);
-    _animClock += dt;
     final step = speed * dt;
-    position.x += math.cos(angle) * step;
-    position.y += math.sin(angle) * step;
+    position.x += math.cos(moveAngle) * step;
+    position.y += math.sin(moveAngle) * step;
     traveled += step;
     if (traveled >= maxRange || pierceLeft <= 0) {
       removeFromParent();
@@ -75,7 +74,7 @@ class ProjectileComponent extends PositionComponent {
   void render(Canvas canvas) {
     final p = Paint()..isAntiAlias = false;
     canvas.save();
-    canvas.rotate(angle);
+    canvas.rotate(moveAngle);
 
     if (style == 'crescent_moon' || style == 'combo_moon_wind' || style == 'combo_blood_moon') {
       // Crisp multi-layer Pixel Crescent Blade + afterimages

@@ -88,7 +88,7 @@ class CoTienLoGame extends FlameGame {
   final Map<String, RemotePlayerComponent> _remoteComponents = {};
   final Map<String, int> _killCounts = {};
 
-  Vector2 _moveInput = Vector2.zero();
+  final Vector2 _moveInput = Vector2.zero();
   double _facingAngle = 0;
   double _dashTimer = 0;
   Vector2 _dashDir = Vector2(1, 0);

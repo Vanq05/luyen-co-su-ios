@@ -27,6 +27,7 @@ jobs:
         working-directory: flutter_app
         run: |
           flutter create --platforms=ios --org com.luyencosu --project-name luyen_co_su .
+          rm -rf test
           python3 - <<'PY'
           import plistlib, pathlib
 
