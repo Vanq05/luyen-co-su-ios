@@ -44,7 +44,7 @@ class _CoTienLoAppState extends State<CoTienLoApp> {
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: GameConfig.bgDeep,
       ),
-      home: _inWorld && widget.repository.activeCharacter != null
+      home: _inWorld && widget.repository.profile?.activeCharacter != null
           ? GameScreen(
               repository: widget.repository,
               onBackToGate: () => setState(() => _inWorld = false),

@@ -1,6 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
-import 'pixel_atlas_loader.dart';
+import '../pixel_atlas_loader.dart';
 
 class PlayerComponent extends PositionComponent {
   PlayerComponent({
