@@ -75,7 +75,7 @@ jobs:
         working-directory: flutter_app
         run: |
           flutter pub get
-          dart analyze --no-fatal-infos
+          dart analyze
 
       - name: Build Native Release iOS App & Package Unsigned IPA
         working-directory: flutter_app
