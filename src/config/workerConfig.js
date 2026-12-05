@@ -2,7 +2,7 @@
  * Cấu hình kết nối máy chủ Cloudflare Workers (tài khoản, lưu cloud & WebSocket thời gian thực).
  * Bạn có thể dán URL `.workers.dev` trực tiếp vào DEFAULT_WORKER_URL hoặc nhập ngay trong phần Cài Đặt / Màn Đăng Nhập.
  */
-export const DEFAULT_WORKER_URL = "";
+export const DEFAULT_WORKER_URL = "https://cotienlo-online.cotienlo-vuq.workers.dev";
 
 const WORKER_STORAGE_KEY = "ctl_worker_url";
 

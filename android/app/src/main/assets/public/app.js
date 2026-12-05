@@ -2602,7 +2602,7 @@
   ];
 
   // src/config/workerConfig.js
-  var DEFAULT_WORKER_URL = "";
+  var DEFAULT_WORKER_URL = "https://cotienlo-online.cotienlo-vuq.workers.dev";
   var WORKER_STORAGE_KEY = "ctl_worker_url";
   function normalizeWorkerUrl(raw) {
     const s = String(raw || "").trim().replace(/\/+$/, "");
