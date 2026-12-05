@@ -1,0 +1,1954 @@
+{
+  "sheets": {
+    "maps/hang_ngam_khai_khieu.png": {
+      "width": 1120,
+      "height": 560,
+      "frames": 1,
+      "frameWidth": 1120,
+      "frameHeight": 560,
+      "fps": 8,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    "characters/npc_truong_lao_khai_khieu_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "maps/ta_gia_trai.png": {
+      "width": 1320,
+      "height": 860,
+      "frames": 1,
+      "frameWidth": 1320,
+      "frameHeight": 860,
+      "fps": 8,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    "characters/npc_truong_lao_hoc_duong_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/npc_cao_thi_quan_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/npc_tang_kinh_truong_lao_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/npc_co_nguyet_giao_dau_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "maps/khe_coc.png": {
+      "width": 1320,
+      "height": 860,
+      "frames": 1,
+      "frameWidth": 1320,
+      "frameHeight": 860,
+      "fps": 8,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    "characters/npc_cuu_ba_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/npc_su_gia_dieu_hoi_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "maps/vu_linh_ha.png": {
+      "width": 1320,
+      "height": 860,
+      "frames": 1,
+      "frameWidth": 1320,
+      "frameHeight": 860,
+      "fps": 8,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    "characters/npc_tho_san_vu_linh_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "maps/hang_thach_nhu.png": {
+      "width": 1320,
+      "height": 860,
+      "frames": 1,
+      "frameWidth": 1320,
+      "frameHeight": 860,
+      "fps": 8,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    "maps/loi_dai.png": {
+      "width": 1320,
+      "height": 860,
+      "frames": 1,
+      "frameWidth": 1320,
+      "frameHeight": 860,
+      "fps": 8,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    "characters/npc_chuong_quay_do_thach_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/npc_thuong_nhan_ben_thuong_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/npc_trong_tai_loi_dai_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "maps/ban_long_bi_canh.png": {
+      "width": 1280,
+      "height": 800,
+      "frames": 1,
+      "frameWidth": 1280,
+      "frameHeight": 800,
+      "fps": 8,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    "characters/player_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 5,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/player_run.png": {
+      "width": 384,
+      "height": 64,
+      "frames": 6,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/player_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 14,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/player_dash.png": {
+      "width": 192,
+      "height": 64,
+      "frames": 3,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 14,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/player_hurt.png": {
+      "width": 128,
+      "height": 64,
+      "frames": 2,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 10,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/player_death.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 59
+    },
+    "characters/player_portrait.png": {
+      "width": 88,
+      "height": 88,
+      "frames": 1,
+      "frameWidth": 88,
+      "frameHeight": 88,
+      "fps": 8,
+      "anchorX": 44,
+      "anchorY": 44
+    },
+    "monsters/mong_canh_ma_anh_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/mong_canh_ma_anh_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/mong_canh_ma_anh_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/coc_thao_nhan_idle.png": {
+      "width": 102,
+      "height": 40,
+      "frames": 3,
+      "frameWidth": 34,
+      "frameHeight": 40,
+      "fps": 6,
+      "anchorX": 17,
+      "anchorY": 36
+    },
+    "monsters/coc_thao_nhan_move.png": {
+      "width": 102,
+      "height": 40,
+      "frames": 3,
+      "frameWidth": 34,
+      "frameHeight": 40,
+      "fps": 6,
+      "anchorX": 17,
+      "anchorY": 36
+    },
+    "monsters/coc_thao_nhan_attack.png": {
+      "width": 102,
+      "height": 40,
+      "frames": 3,
+      "frameWidth": 34,
+      "frameHeight": 40,
+      "fps": 6,
+      "anchorX": 17,
+      "anchorY": 36
+    },
+    "monsters/lon_rung_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/lon_rung_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/lon_rung_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/ong_mat_rung_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 55
+    },
+    "monsters/ong_mat_rung_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 55
+    },
+    "monsters/ong_mat_rung_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 55
+    },
+    "monsters/lon_rung_vuong_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/lon_rung_vuong_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/lon_rung_vuong_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/lon_rung_vuong_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/thien_tri_ngu_vuong_idle.png": {
+      "width": 448,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 56,
+      "anchorY": 82
+    },
+    "monsters/thien_tri_ngu_vuong_move.png": {
+      "width": 448,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 56,
+      "anchorY": 82
+    },
+    "monsters/thien_tri_ngu_vuong_telegraph.png": {
+      "width": 448,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 56,
+      "anchorY": 82
+    },
+    "monsters/thien_tri_ngu_vuong_attack.png": {
+      "width": 448,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 56,
+      "anchorY": 82
+    },
+    "monsters/thiet_giap_bo_cap_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/thiet_giap_bo_cap_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/thiet_giap_bo_cap_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/thiet_giap_hat_vuong_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/thiet_giap_hat_vuong_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/thiet_giap_hat_vuong_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/thiet_giap_hat_vuong_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/hao_dien_lang_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/hao_dien_lang_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/hao_dien_lang_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/tam_nha_dien_lang_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/tam_nha_dien_lang_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/tam_nha_dien_lang_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/tam_nha_dien_lang_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/thach_hau_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/thach_hau_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/thach_hau_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/thach_hau_vuong_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/thach_hau_vuong_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/thach_hau_vuong_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/thach_hau_vuong_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/huyet_y_quy_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/huyet_y_quy_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/huyet_y_quy_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/huyet_y_quy_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/dung_nham_giap_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/dung_nham_giap_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/dung_nham_giap_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/van_co_ta_lo_boss_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/van_co_ta_lo_boss_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/van_co_ta_lo_boss_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/van_co_ta_lo_boss_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/mac_vo_tam_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/mac_vo_tam_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/mac_vo_tam_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/mac_vo_tam_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/xich_viem_thu_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/xich_viem_thu_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/xich_viem_thu_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 56
+    },
+    "monsters/xich_viem_vuong_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/xich_viem_vuong_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/xich_viem_vuong_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/xich_viem_vuong_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/ban_long_thach_ve_idle.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 52
+    },
+    "monsters/ban_long_thach_ve_move.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 52
+    },
+    "monsters/ban_long_thach_ve_attack.png": {
+      "width": 256,
+      "height": 64,
+      "frames": 4,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "fps": 6,
+      "anchorX": 32,
+      "anchorY": 52
+    },
+    "monsters/van_thu_vuong_idle.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/van_thu_vuong_move.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/van_thu_vuong_telegraph.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/van_thu_vuong_attack.png": {
+      "width": 384,
+      "height": 96,
+      "frames": 4,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "fps": 6,
+      "anchorX": 48,
+      "anchorY": 82
+    },
+    "monsters/van_thu_ban_long_idle.png": {
+      "width": 768,
+      "height": 192,
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "fps": 5,
+      "anchorX": 96,
+      "anchorY": 128
+    },
+    "monsters/van_thu_ban_long_move.png": {
+      "width": 768,
+      "height": 192,
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "fps": 5,
+      "anchorX": 96,
+      "anchorY": 128
+    },
+    "monsters/van_thu_ban_long_telegraph.png": {
+      "width": 768,
+      "height": 192,
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "fps": 5,
+      "anchorX": 96,
+      "anchorY": 128
+    },
+    "monsters/van_thu_ban_long_attack.png": {
+      "width": 768,
+      "height": 192,
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "fps": 5,
+      "anchorX": 96,
+      "anchorY": 128
+    },
+    "garden/plot_empty.png": {
+      "width": 56,
+      "height": 42,
+      "frames": 1,
+      "frameWidth": 56,
+      "frameHeight": 42,
+      "fps": 8,
+      "anchorX": 28,
+      "anchorY": 28
+    },
+    "garden/plot_seedling.png": {
+      "width": 56,
+      "height": 42,
+      "frames": 1,
+      "frameWidth": 56,
+      "frameHeight": 42,
+      "fps": 8,
+      "anchorX": 28,
+      "anchorY": 28
+    },
+    "garden/plot_sapling.png": {
+      "width": 56,
+      "height": 42,
+      "frames": 1,
+      "frameWidth": 56,
+      "frameHeight": 42,
+      "fps": 8,
+      "anchorX": 28,
+      "anchorY": 28
+    },
+    "garden/plot_ready.png": {
+      "width": 56,
+      "height": 42,
+      "frames": 1,
+      "frameWidth": 56,
+      "frameHeight": 42,
+      "fps": 8,
+      "anchorX": 28,
+      "anchorY": 28
+    },
+    "gu_icons/nguyet_quang.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/hac_thi.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/bach_thi.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/dong_bi.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/thu_bi.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/tieu_sinh_co.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/thanh_phong_luan.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/tuu_trung.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/quang_vu.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/ngoc_bi.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/huyet_nha.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/thanh_doc.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/bach_cot_kiem.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/hoa_diem.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/loi_dinh.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/dan_khieu_hoa_than.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/xoan_oc_cot_thuong.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "gu_icons/ngan_trung_nguyet.png": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 8,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/crescent_moon.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/boar_cleave.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/blood_fang.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/poison_dart.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/bone_spear.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/fire_burst.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/lightning_arc.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/wind_wheel.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/combo_moon_wind.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/combo_blood_moon.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/combo_tri_gu.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    },
+    "vfx/boss_tidal_wave.png": {
+      "width": 288,
+      "height": 52,
+      "frames": 4,
+      "frameWidth": 72,
+      "frameHeight": 52,
+      "fps": 12,
+      "anchorX": 36,
+      "anchorY": 26
+    },
+    "vfx/boss_claw_wave.png": {
+      "width": 152,
+      "height": 38,
+      "frames": 4,
+      "frameWidth": 38,
+      "frameHeight": 38,
+      "fps": 12,
+      "anchorX": 19,
+      "anchorY": 19
+    },
+    "vfx/boss_scale_lance.png": {
+      "width": 128,
+      "height": 32,
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 12,
+      "anchorX": 16,
+      "anchorY": 16
+    }
+  },
+  "maps": {
+    "hang_ngam_khai_khieu": {
+      "id": "hang_ngam_khai_khieu",
+      "webId": "hang_ngam_khai_khieu",
+      "name": "Hang Ngầm Sơn Trại · Dòng Suối Nguyên Tuyền",
+      "subtitle": "Nghi Thức Khai Khiếu Đại Điển · Đom Đóm Hy Vọng Cổ",
+      "width": 1120,
+      "height": 560,
+      "spawn": {
+        "x": 145,
+        "y": 240
+      },
+      "isSafeZone": true,
+      "portals": [
+        {
+          "id": "hang_to_son_trai",
+          "label": "Bước Lên Cổ Nguyệt Sơn Trại →",
+          "x": 820,
+          "y": 240,
+          "targetMap": "ta_gia_trai",
+          "spawnX": 640,
+          "spawnY": 460
+        }
+      ],
+      "npcs": [
+        {
+          "id": "truong_lao_khai_khieu",
+          "name": "Gia Tộc Túc Lão",
+          "title": "Chủ Trì Khai Khiếu Đại Điển",
+          "x": 96,
+          "y": 206,
+          "dialog": "Hãy bước thẳng về phía Đông theo Dòng Suối Nguyên Tuyền (). Đom đóm Hy Vọng Cổ sẽ tự nhập thể khai mở Không Khiếu! Chạm nút Lướt để bộc phát ý chí vượt ngưỡng, hoặc chạm nút Tương Tác để dừng lại chốt Tư Chất (tối đa 45 bước).",
+          "action": "open_char"
+        }
+      ],
+      "herbPlots": [],
+      "wildGuSpots": [],
+      "monsterSpawns": [],
+      "waterRegions": []
+    },
+    "ta_gia_trai": {
+      "id": "ta_gia_trai",
+      "webId": "ta_gia_trai",
+      "name": "Cổ Nguyệt Sơn Trại",
+      "subtitle": "Thanh Mao Sơn · Học Đường & Nhiệm Vụ Đường",
+      "width": 1320,
+      "height": 860,
+      "spawn": {
+        "x": 640,
+        "y": 460
+      },
+      "isSafeZone": true,
+      "portals": [
+        {
+          "id": "to_khe_coc",
+          "label": "← Khê Cốc · Thiên Trì",
+          "x": 96,
+          "y": 450,
+          "targetMap": "khe_coc",
+          "spawnX": 1165,
+          "spawnY": 585
+        },
+        {
+          "id": "to_vu_linh",
+          "label": "Rừng Cây Thanh Mao (Dã Trư) →",
+          "x": 1220,
+          "y": 450,
+          "targetMap": "vu_linh_ha",
+          "spawnX": 155,
+          "spawnY": 450
+        },
+        {
+          "id": "to_ben_thuong",
+          "label": "Bến Thương (Chợ & Đổ Thạch) ↓",
+          "x": 640,
+          "y": 785,
+          "targetMap": "loi_dai",
+          "spawnX": 640,
+          "spawnY": 185
+        },
+        {
+          "id": "to_bac_linh",
+          "label": "↑ Bắc Lĩnh (Thiết Hạt)",
+          "x": 640,
+          "y": 146,
+          "targetMap": "hang_thach_nhu",
+          "spawnX": 160,
+          "spawnY": 430
+        }
+      ],
+      "npcs": [
+        {
+          "id": "truong_lao_hoc_duong",
+          "name": "Trưởng Lão Học Đường",
+          "title": "Tĩnh Tọa Tu Luyện",
+          "x": 360,
+          "y": 254,
+          "dialog": "Không khiếu đã mở! Hãy nhấn",
+          "action": "open_cultivate"
+        },
+        {
+          "id": "cao_thi_quan",
+          "name": "Bảng Nhiệm Vụ Gia Tộc",
+          "title": "Nhiệm Vụ Đường ()",
+          "x": 640,
+          "y": 405,
+          "dialog": "Nhấn",
+          "action": "open_quests"
+        },
+        {
+          "id": "tang_kinh_truong_lao",
+          "name": "Trưởng Lão Tàng Kinh Các",
+          "title": "Luyện Cổ & Hợp Luyện",
+          "x": 930,
+          "y": 246,
+          "dialog": "Mở Túi Cổ Trùng () để hợp luyện ạch Thỉ, Hắc Thỉ, Ngọc ì, Tửu Trùng Tứ Vị hay ghép Sát Chiêu độc môn!",
+          "action": "open_gu"
+        },
+        {
+          "id": "co_nguyet_giao_dau",
+          "name": "Giáo Đầu Lôi Đài",
+          "title": "Tỷ Thí Gia Tộc & oss",
+          "x": 822,
+          "y": 326,
+          "dialog": "Cổ Nguyệt Lôi Đài luôn mở! Chọn đối thủ đồng tộc (Phương Chính, Mạc ắc, Xích Thành, ạch Ngưng ăng) hoặc Thú Vương để kiểm chứng thực lực!",
+          "action": "open_clan_arena"
+        }
+      ],
+      "herbPlots": [
+        {
+          "plotIndex": 0,
+          "x": 166,
+          "y": 478,
+          "label": "Ô Dược Điền 1"
+        },
+        {
+          "plotIndex": 1,
+          "x": 236,
+          "y": 478,
+          "label": "Ô Dược Điền 2"
+        },
+        {
+          "plotIndex": 2,
+          "x": 166,
+          "y": 510,
+          "label": "Ô Dược Điền 3"
+        },
+        {
+          "plotIndex": 3,
+          "x": 236,
+          "y": 510,
+          "label": "Ô Dược Điền 4"
+        }
+      ],
+      "wildGuSpots": [
+        {
+          "guId": "tuu_trung",
+          "x": 1085,
+          "y": 285,
+          "label": "Ổ Dã Cổ: Tửu Trùng"
+        },
+        {
+          "guId": "dan_khieu_hoa_than",
+          "x": 205,
+          "y": 235,
+          "label": "Ổ Dã Cổ: Hỏa Thán Cổ"
+        },
+        {
+          "guId": "thanh_doc",
+          "x": 336,
+          "y": 758,
+          "label": "Ổ Dã Cổ: Thanh Độc Trùng"
+        },
+        {
+          "guId": "tieu_sinh_co",
+          "x": 465,
+          "y": 745,
+          "label": "Ổ Dã Cổ: Tiểu Sinh Cơ Thảo"
+        }
+      ],
+      "monsterSpawns": [
+        {
+          "type": "coc_thao_nhan",
+          "x": 1110,
+          "y": 340
+        },
+        {
+          "type": "coc_thao_nhan",
+          "x": 1140,
+          "y": 374
+        },
+        {
+          "type": "coc_thao_nhan",
+          "x": 1170,
+          "y": 340
+        }
+      ],
+      "waterRegions": [
+        {
+          "x": 196,
+          "y": 742,
+          "rx": 104,
+          "ry": 56
+        }
+      ]
+    },
+    "khe_coc": {
+      "id": "khe_coc",
+      "webId": "khe_coc",
+      "name": "Khê Cốc · Thiên Trì",
+      "subtitle": "Hồ Ngọc Bích · Câu Cá & Cứu Cổ",
+      "width": 1320,
+      "height": 860,
+      "spawn": {
+        "x": 640,
+        "y": 610
+      },
+      "isSafeZone": true,
+      "portals": [
+        {
+          "id": "back_ta_gia",
+          "label": "Cổ Nguyệt Sơn Trại →",
+          "x": 1220,
+          "y": 585,
+          "targetMap": "ta_gia_trai",
+          "spawnX": 160,
+          "spawnY": 450
+        },
+        {
+          "id": "to_hac_thuy",
+          "label": "← Hắc Thủy Hồ (Độc Thiềm)",
+          "x": 96,
+          "y": 420,
+          "targetMap": "hang_thach_nhu",
+          "spawnX": 160,
+          "spawnY": 430
+        }
+      ],
+      "npcs": [
+        {
+          "id": "cuu_ba",
+          "name": "Cửu Bà",
+          "title": "Cứu Cổ & Giữ Cổ",
+          "x": 410,
+          "y": 625,
+          "dialog": "Nếu Cổ trùng của cháu bị đói kiệt sức, bà có thể hồi sinh chúng. Hoặc ra mép nước chạm nút Tương Tác để tham gia Điếu Ngư!",
+          "action": "revive_gu"
+        },
+        {
+          "id": "su_gia_dieu_hoi",
+          "name": "Sứ Giả Điếu Hội",
+          "title": "Triệu Hồi Cá Vương",
+          "x": 740,
+          "y": 590,
+          "dialog": "Thiên Trì Điếu Hội đã sẵn sàng! Đứng sát mép hồ chạm nút Tương Tác để thả câu, hoặc khiêu chiến Thiên Trì Ngư Vương ngay trong hồ!",
+          "action": "start_dieu_hoi"
+        }
+      ],
+      "herbPlots": [],
+      "wildGuSpots": [
+        {
+          "guId": "nguyet_quang",
+          "x": 520,
+          "y": 545,
+          "label": "Ổ Dã Cổ: Nguyệt Quang Cổ"
+        },
+        {
+          "guId": "thinh_phong",
+          "x": 170,
+          "y": 375,
+          "label": "Ổ Dã Cổ: Thính Phong Cổ"
+        }
+      ],
+      "monsterSpawns": [
+        {
+          "type": "thien_tri_ngu_vuong",
+          "x": 640,
+          "y": 420
+        }
+      ],
+      "waterRegions": [
+        {
+          "x": 640,
+          "y": 300,
+          "rx": 410,
+          "ry": 225
+        }
+      ]
+    },
+    "vu_linh_ha": {
+      "id": "vu_linh_ha",
+      "webId": "vu_linh_ha",
+      "name": "Rừng Cây Thanh Mao · Dã Trư Lâm",
+      "subtitle": "Khu Sinh Thái 1 · Độc Quyền Dã Trư (Nhất Chuyển)",
+      "width": 1320,
+      "height": 860,
+      "spawn": {
+        "x": 160,
+        "y": 450
+      },
+      "isSafeZone": true,
+      "portals": [
+        {
+          "id": "back_ta_gia_vl",
+          "label": "← Cổ Nguyệt Sơn Trại",
+          "x": 96,
+          "y": 450,
+          "targetMap": "ta_gia_trai",
+          "spawnX": 1140,
+          "spawnY": 450
+        },
+        {
+          "id": "to_suong_truc",
+          "label": "Rừng Trúc Thanh Mao (Thanh Mao Lang) →",
+          "x": 1220,
+          "y": 450,
+          "targetMap": "hang_thach_nhu",
+          "spawnX": 160,
+          "spawnY": 430
+        }
+      ],
+      "npcs": [
+        {
+          "id": "tho_san_vu_linh",
+          "name": "Thợ Săn Lão Trương",
+          "title": "Cửa Hang Dã Trư",
+          "x": 985,
+          "y": 358,
+          "dialog": "Khu rừng này chỉ có đàn Lợn Rừng · Dã Trư và Lợn Rừng Vương trấn giữ. Chuẩn bị đủ Thảo Dược rồi hãy bước vào Hầm Mỏ Cũ hoặc đi sang Rừng Trúc!",
+          "action": "open_dungeons"
+        }
+      ],
+      "herbPlots": [],
+      "wildGuSpots": [
+        {
+          "guId": "bach_thi",
+          "x": 390,
+          "y": 365,
+          "label": "Ổ Dã Cổ: Bạch Thỉ Cổ"
+        },
+        {
+          "guId": "huyet_nha",
+          "x": 855,
+          "y": 605,
+          "label": "Ổ Dã Cổ: Huyết Nha Cổ"
+        }
+      ],
+      "monsterSpawns": [
+        {
+          "type": "lon_rung",
+          "x": 460,
+          "y": 360
+        },
+        {
+          "type": "lon_rung",
+          "x": 540,
+          "y": 470
+        },
+        {
+          "type": "lon_rung",
+          "x": 590,
+          "y": 325
+        },
+        {
+          "type": "lon_rung",
+          "x": 495,
+          "y": 595
+        },
+        {
+          "type": "lon_rung",
+          "x": 605,
+          "y": 635
+        },
+        {
+          "type": "lon_rung_vuong",
+          "x": 890,
+          "y": 555
+        }
+      ],
+      "waterRegions": []
+    },
+    "hang_thach_nhu": {
+      "id": "hang_thach_nhu",
+      "webId": "hang_thach_nhu",
+      "name": "Hang Động Thạch Nhũ · Thạch Hầu Quật",
+      "subtitle": "Khu Sinh Thái 3 · Độc Quyền Ngọc Nhãn Thạch Hầu (Nhị – Tam Chuyển)",
+      "width": 1320,
+      "height": 860,
+      "spawn": {
+        "x": 160,
+        "y": 430
+      },
+      "isSafeZone": false,
+      "portals": [
+        {
+          "id": "back_suong_truc_tn",
+          "label": "↑ Rừng Trúc Thanh Mao",
+          "x": 640,
+          "y": 146,
+          "targetMap": "hang_thach_nhu",
+          "spawnX": 160,
+          "spawnY": 430
+        },
+        {
+          "id": "to_hac_thuy_tn",
+          "label": "Đầm Lầy Độc Khí (Độc Thiềm) →",
+          "x": 1220,
+          "y": 430,
+          "targetMap": "hang_thach_nhu",
+          "spawnX": 160,
+          "spawnY": 430
+        },
+        {
+          "id": "to_xich_nham_tn",
+          "label": "↓ Xích Nham Cốc",
+          "x": 640,
+          "y": 790,
+          "targetMap": "ban_long_bi_canh",
+          "spawnX": 640,
+          "spawnY": 610
+        }
+      ],
+      "npcs": [],
+      "herbPlots": [],
+      "wildGuSpots": [
+        {
+          "guId": "ngoc_bi",
+          "x": 245,
+          "y": 295,
+          "label": "Ổ Dã Cổ [C2]: Ngọc Bì Cổ"
+        },
+        {
+          "guId": "thiet_cot",
+          "x": 365,
+          "y": 560,
+          "label": "Ổ Dã Cổ [C2]: Thiết Cốt Cổ"
+        },
+        {
+          "guId": "kim_chung_trao",
+          "x": 965,
+          "y": 240,
+          "label": "Ổ Cổ Hiếm [C4]: Kim Chung Tráo"
+        }
+      ],
+      "monsterSpawns": [
+        {
+          "type": "thach_hau",
+          "x": 675,
+          "y": 505
+        },
+        {
+          "type": "thach_hau",
+          "x": 785,
+          "y": 590
+        },
+        {
+          "type": "thach_hau",
+          "x": 865,
+          "y": 495
+        },
+        {
+          "type": "thach_hau",
+          "x": 320,
+          "y": 520
+        },
+        {
+          "type": "thach_hau_vuong",
+          "x": 940,
+          "y": 265
+        }
+      ],
+      "waterRegions": [
+        {
+          "x": 235,
+          "y": 195,
+          "rx": 85,
+          "ry": 50
+        }
+      ]
+    },
+    "loi_dai": {
+      "id": "loi_dai",
+      "webId": "ben_thuong",
+      "name": "Bến Thương · Đấu Cổ Trường",
+      "subtitle": "Thương Cảng An Toàn · Đổ Thạch & Lôi Đài",
+      "width": 1320,
+      "height": 860,
+      "spawn": {
+        "x": 640,
+        "y": 210
+      },
+      "isSafeZone": true,
+      "portals": [
+        {
+          "id": "back_ta_gia_bt",
+          "label": "↑ Cổ Nguyệt Sơn Trại",
+          "x": 640,
+          "y": 146,
+          "targetMap": "ta_gia_trai",
+          "spawnX": 640,
+          "spawnY": 710
+        }
+      ],
+      "npcs": [
+        {
+          "id": "chuong_quay_do_thach",
+          "name": "Chưởng Quầy Đổ Thạch",
+          "title": "Cắt Mao Thạch",
+          "x": 310,
+          "y": 330,
+          "dialog": "Một dao nghèo khổ, một dao phất lên! Mở ảng Túi & Đổ Thạch () để cắt Mao Thạch ngay!",
+          "action": "open_gamble"
+        },
+        {
+          "id": "thuong_nhan_ben_thuong",
+          "name": "Đại Chưởng Quầy Thương Hội",
+          "title": "Mua án Nguyên Liệu & Hộ Cụ",
+          "x": 980,
+          "y": 330,
+          "dialog": "Tại đây có bán đủ Thảo dược, Đan dược, Mồi câu, và Mao Thạch các phẩm.",
+          "action": "open_shop"
+        },
+        {
+          "id": "trong_tai_loi_dai",
+          "name": "Trọng Tài Lôi Đài",
+          "title": "Khiêu Chiến Lôi Đài óng",
+          "x": 640,
+          "y": 335,
+          "dialog": "ước lên đài tranh phong cùng óng của các Thiên Kiêu đứng đầu bảng!",
+          "action": "open_arena"
+        }
+      ],
+      "herbPlots": [],
+      "wildGuSpots": [],
+      "monsterSpawns": [],
+      "waterRegions": [
+        {
+          "x": 640,
+          "y": 790,
+          "rx": 660,
+          "ry": 95
+        }
+      ]
+    },
+    "ban_long_bi_canh": {
+      "id": "ban_long_bi_canh",
+      "webId": "vuc_van_thu",
+      "name": "Cổ Đàn Bàn Long",
+      "subtitle": "Vực Vạn Thủ · Vạn Thủ Bàn Long",
+      "width": 1280,
+      "height": 800,
+      "spawn": {
+        "x": 640,
+        "y": 610
+      },
+      "isSafeZone": true,
+      "portals": [
+        {
+          "id": "back_vuong_dinh",
+          "label": "↓ Rời Cổ Đàn Bàn Long",
+          "x": 640,
+          "y": 735,
+          "targetMap": "ban_long_bi_canh",
+          "spawnX": 640,
+          "spawnY": 610
+        }
+      ],
+      "npcs": [],
+      "herbPlots": [],
+      "wildGuSpots": [],
+      "monsterSpawns": [
+        {
+          "type": "van_thu_ban_long",
+          "x": 640,
+          "y": 280
+        },
+        {
+          "type": "ban_long_thach_ve",
+          "x": 245,
+          "y": 425
+        },
+        {
+          "type": "ban_long_thach_ve",
+          "x": 1035,
+          "y": 425
+        },
+        {
+          "type": "ban_long_thach_ve",
+          "x": 240,
+          "y": 250
+        },
+        {
+          "type": "ban_long_thach_ve",
+          "x": 1040,
+          "y": 250
+        }
+      ],
+      "waterRegions": []
+    }
+  }
+}

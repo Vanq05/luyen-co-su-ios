@@ -106,6 +106,7 @@ class CoTienLoGame extends FlameGame {
 
   void syncGardenPlots() {
     _worldRenderer?.herbPlots = character.herbPlots;
+    _worldRenderer?.unlockedGuIds = character.unlockedGuIds;
     repository.saveCurrentProfile();
     hud.triggerNotify();
   }
@@ -116,9 +117,11 @@ class CoTienLoGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+    final manifest = await atlasLoader.loadBakedManifest();
+    hydrateWorldMapsFromManifest(manifest);
     await atlasLoader.preloadCoreAssets();
     camera.viewfinder.anchor = Anchor.center;
-    camera.viewfinder.zoom = 1.15;
+    camera.viewfinder.zoom = 1.25;
 
     _wireSocketCallbacks();
     await _loadZone(
@@ -312,6 +315,8 @@ class CoTienLoGame extends FlameGame {
     _worldRenderer = WorldRendererComponent(
       zone: zone,
       herbPlots: character.herbPlots,
+      atlasLoader: atlasLoader,
+      unlockedGuIds: character.unlockedGuIds,
     );
     world.add(_worldRenderer!);
 
@@ -414,6 +419,7 @@ class CoTienLoGame extends FlameGame {
     final stage = getRealmStageInfo(character.realmLevel);
     final buffMult = (_player!.wineBuffTimer > 0) ? 1.25 : 1.0;
     final baseDmg = (24 + character.realmLevel * 7) * buffMult;
+    _player!.playAttackAnim();
 
     world.add(
       ProjectileComponent(
@@ -427,7 +433,7 @@ class CoTienLoGame extends FlameGame {
         fromPlayer: true,
         pierceLeft: 1,
         atlasLoader: atlasLoader,
-        vfxSpriteKey: 'vfx/nguyet-quang',
+        vfxSpriteKey: 'vfx/crescent_moon.png',
       ),
     );
     socketService.sendSkillCast(
@@ -514,6 +520,7 @@ class CoTienLoGame extends FlameGame {
     }
 
     if (gu.damage > 0) {
+      _player!.playAttackAnim();
       final dmg = gu.damage * scale;
       if (gu.aimType == GuAimType.line || gu.aimType == GuAimType.dash) {
         world.add(
@@ -529,7 +536,7 @@ class CoTienLoGame extends FlameGame {
             pierceLeft: gu.pierce,
             healOnHit: gu.role == GuRole.attack ? gu.healAmount : 0,
             atlasLoader: atlasLoader,
-            vfxSpriteKey: gu.vfxSpriteKey,
+            vfxSpriteKey: 'vfx/${gu.projStyle}.png',
           ),
         );
       } else {
@@ -612,7 +619,7 @@ class CoTienLoGame extends FlameGame {
             pierceLeft: 4,
             healOnHit: km.healBonus > 0 ? 18 : 0,
             atlasLoader: atlasLoader,
-            vfxSpriteKey: 'vfx/nguyet-quang',
+            vfxSpriteKey: 'vfx/${km.projStyle}.png',
           ),
         );
       }
@@ -679,13 +686,13 @@ class CoTienLoGame extends FlameGame {
         );
       case 'npc':
         final npc = prompt.npc!;
-        if (npc.actionType == 'cultivate') {
+        if (npc.actionType == 'cultivate' || npc.actionType == 'open_cultivate' || npc.actionType == 'open_char') {
           hud.openCultivationModal = true;
-        } else if (npc.actionType == 'quest') {
+        } else if (npc.actionType == 'quest' || npc.actionType == 'open_quests') {
           hud.openQuestModal = true;
         } else if (npc.actionType == 'garden') {
           hud.openGardenModal = true;
-        } else if (npc.actionType == 'online') {
+        } else if (npc.actionType == 'online' || npc.actionType == 'open_clan_arena' || npc.actionType == 'open_arena') {
           hud.openOnlineModal = true;
         } else {
           hud.activeDialogueNpc = npc;
@@ -699,6 +706,7 @@ class CoTienLoGame extends FlameGame {
           if (emptyIdx >= 0) {
             character.equippedGuIds[emptyIdx] = wg.guId;
           }
+          _worldRenderer?.unlockedGuIds = character.unlockedGuIds;
           final gu = guCatalog[wg.guId];
           showBanner('Thu phục thành công ${gu?.name ?? wg.guId}!');
           repository.saveCurrentProfile();
@@ -834,9 +842,11 @@ class CoTienLoGame extends FlameGame {
             speed: 265,
             maxRange: 300,
             damage: boss.archetype.damage,
-            style: 'boss_tidal_wave',
+            style: boss.archetype.skillStyle,
             color: boss.archetype.accentColor,
             fromPlayer: false,
+            atlasLoader: atlasLoader,
+            vfxSpriteKey: 'vfx/${boss.archetype.skillStyle}.png',
           ),
         );
       }
@@ -1048,19 +1058,9 @@ class CoTienLoGame extends FlameGame {
       );
     }
 
-    // Clamp to map bounds & prevent walking into water unless on bridge
-    player.position.x = player.position.x.clamp(68, currentZone.width - 68);
-    player.position.y = player.position.y.clamp(68, currentZone.height - 68);
-    if (currentZone.waterRect != null) {
-      final pt = Offset(player.position.x, player.position.y);
-      final onBridge = currentZone.bridgeRect?.contains(pt) ?? false;
-      if (!onBridge && currentZone.waterRect!.contains(pt)) {
-        // Gentle push out toward nearest bridge or spawn side
-        player.position.x = player.position.x < currentZone.waterRect!.center.dx
-            ? currentZone.waterRect!.left - 4
-            : currentZone.waterRect!.right + 4;
-      }
-    }
+    // Clamp to map bounds
+    player.position.x = player.position.x.clamp(56, currentZone.width - 56);
+    player.position.y = player.position.y.clamp(56, currentZone.height - 56);
     player.position.setValues(
       player.position.x.roundToDouble(),
       player.position.y.roundToDouble(),
@@ -1163,7 +1163,9 @@ class CoTienLoGame extends FlameGame {
     }
     if (nextPrompt == null &&
         currentZone.hasHerbGarden &&
-        player.position.distanceTo(Vector2(1130, 740)) < 150) {
+        currentZone.herbPlots.any(
+          (hp) => player.position.distanceTo(Vector2(hp.x, hp.y)) < 68,
+        )) {
       nextPrompt = const InteractPrompt(
         kind: 'garden',
         label: 'Chăm sóc Dược Viên',
@@ -1172,7 +1174,7 @@ class CoTienLoGame extends FlameGame {
     if (nextPrompt == null &&
         currentZone.id == 'hang_ngam_khai_khieu' &&
         !character.apertureAwakened &&
-        player.position.distanceTo(Vector2(660, 455)) < 80) {
+        player.position.distanceTo(Vector2(640, 240)) < 120) {
       nextPrompt = const InteractPrompt(
         kind: 'awaken',
         label: 'Khai Khiếu Hy Vọng Cổ',

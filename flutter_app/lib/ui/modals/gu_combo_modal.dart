@@ -109,10 +109,16 @@ class _GuComboModalState extends State<GuComboModal> {
                                       backgroundColor: GameConfig.ironMid,
                                       child: Row(
                                         children: [
-                                          Container(
-                                            width: 12,
+                                          Image.asset(
+                                            'assets/baked/gu_icons/${gu.id}.png',
+                                            width: 28,
                                             height: 28,
-                                            color: gu.color,
+                                            filterQuality: FilterQuality.none,
+                                            errorBuilder: (_, __, ___) => Container(
+                                              width: 28,
+                                              height: 28,
+                                              color: gu.color,
+                                            ),
                                           ),
                                           const SizedBox(width: 8),
                                           Expanded(

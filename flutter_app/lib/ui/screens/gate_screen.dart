@@ -123,7 +123,12 @@ class _GateScreenState extends State<GateScreen> {
             children: [
               Row(
                 children: [
-                  Image.asset('assets/icon.png', width: 52, height: 52, filterQuality: FilterQuality.none),
+                  Image.asset(
+                    'assets/baked/characters/player_portrait.png',
+                    width: 52,
+                    height: 52,
+                    filterQuality: FilterQuality.none,
+                  ),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Column(

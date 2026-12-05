@@ -281,7 +281,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
           child: ClipOval(
             child: Image.asset(
-              'assets/icon.png',
+              'assets/baked/characters/player_portrait.png',
               fit: BoxFit.cover,
               filterQuality: FilterQuality.none,
             ),
@@ -535,6 +535,7 @@ class _GameScreenState extends State<GameScreen> {
                   cd: hud.skillCds[i],
                   accent: gu?.color ?? GameConfig.ironBorder,
                   size: 46,
+                  iconAssetPath: gu != null ? 'assets/baked/gu_icons/${gu.id}.png' : null,
                   onTap: gu != null ? () => _game.castGuSlot(i) : null,
                 ),
               );
@@ -602,6 +603,7 @@ class _GameScreenState extends State<GameScreen> {
     required Color accent,
     required double size,
     Color fill = GameConfig.ironMid,
+    String? iconAssetPath,
     VoidCallback? onTap,
   }) {
     final ready = cd <= 0 && onTap != null;
@@ -619,17 +621,49 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ),
         child: Center(
-          child: Text(
-            cd > 0 ? cd.toStringAsFixed(1) : label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: cd > 0 ? GameConfig.bronzeGold : GameConfig.textBone,
-              fontSize: cd > 0 ? 12 : 9.5,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+          child: cd > 0
+              ? Text(
+                  cd.toStringAsFixed(1),
+                  style: const TextStyle(
+                    color: GameConfig.bronzeGold,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                )
+              : (iconAssetPath != null
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          iconAssetPath,
+                          width: 22,
+                          height: 22,
+                          filterQuality: FilterQuality.none,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: GameConfig.textBone,
+                            fontSize: 7.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: GameConfig.textBone,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    )),
         ),
       ),
     );
@@ -648,13 +682,19 @@ class _MinimapPainter extends CustomPainter {
     final sy = size.height / zone.height;
     final p = Paint()..isAntiAlias = false;
 
-    if (zone.waterRect != null) {
+    if (zone.waterRegions.isNotEmpty) {
       p.color = const Color(0xFF1D4F6B);
-      final w = zone.waterRect!;
-      canvas.drawRect(
-        Rect.fromLTWH(w.left * sx, w.top * sy, w.width * sx, w.height * sy),
-        p,
-      );
+      for (final w in zone.waterRegions) {
+        canvas.drawRect(
+          Rect.fromLTWH(
+            (w.x - w.rx) * sx,
+            (w.y - w.ry) * sy,
+            w.rx * 2 * sx,
+            w.ry * 2 * sy,
+          ),
+          p,
+        );
+      }
     }
 
     p.color = const Color(0xFF4EE8D8);

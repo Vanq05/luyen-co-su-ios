@@ -42,8 +42,8 @@ class CharacterSlot {
     this.honorPoints = 0,
     this.herbCount = 3,
     this.currentMapId = 'hang_ngam_khai_khieu',
-    this.posX = 300,
-    this.posY = 460,
+    this.posX = 145,
+    this.posY = 240,
     this.unlockedGuIds = const ['nguyet_quang', 'tieu_sinh_co'],
     this.equippedGuIds = const ['nguyet_quang', 'tieu_sinh_co', '', ''],
     this.activeKillerMoveId = 'nguyet_anh_phong_bao',
@@ -156,8 +156,8 @@ class CharacterSlot {
       honorPoints: (json['honor_points'] as num?)?.toInt() ?? 0,
       herbCount: (json['herb_count'] as num?)?.toInt() ?? 3,
       currentMapId: (json['currentMapId'] as String?) ?? 'hang_ngam_khai_khieu',
-      posX: (json['posX'] as num?)?.toDouble() ?? 300,
-      posY: (json['posY'] as num?)?.toDouble() ?? 460,
+      posX: (json['posX'] as num?)?.toDouble() ?? 145,
+      posY: (json['posY'] as num?)?.toDouble() ?? 240,
       unlockedGuIds: (json['unlockedGuIds'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??

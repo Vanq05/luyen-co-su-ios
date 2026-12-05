@@ -25,12 +25,12 @@ class RemotePlayerComponent extends PositionComponent {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    _idleSheet = await atlasLoader.loadSheet('characters/co-su-idle');
-    _runSheet = await atlasLoader.loadSheet('characters/co-su-run');
+    _idleSheet = await atlasLoader.loadBakedStrip('characters/player_idle.png');
+    _runSheet = await atlasLoader.loadBakedStrip('characters/player_run.png');
     _spriteComp = SpriteAnimationComponent(
       animation: _idleSheet.animation,
-      size: Vector2(60, 64),
-      anchor: Anchor.center,
+      size: _idleSheet.frameSize,
+      anchor: const Anchor(0.5, 59 / 64),
       paint: Paint()
         ..filterQuality = FilterQuality.none
         ..isAntiAlias = false,
@@ -76,12 +76,11 @@ class RemotePlayerComponent extends PositionComponent {
     super.render(canvas);
     final p = Paint()..isAntiAlias = false;
 
-    // Jade HP Bar & Dao Hieu label
     p.color = const Color(0xDD0B0E11);
-    canvas.drawRect(const Rect.fromLTWH(-22, -44, 44, 6), p);
+    canvas.drawRect(const Rect.fromLTWH(-22, -64, 44, 6), p);
     final pct = (data.hp / data.maxHp).clamp(0.0, 1.0);
     p.color = const Color(0xFF4CD6B8);
-    canvas.drawRect(Rect.fromLTWH(-21, -43, 42 * pct, 4), p);
+    canvas.drawRect(Rect.fromLTWH(-21, -63, 42 * pct, 4), p);
 
     final tp = TextPainter(
       text: TextSpan(
@@ -95,6 +94,6 @@ class RemotePlayerComponent extends PositionComponent {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(-tp.width / 2, -57));
+    tp.paint(canvas, Offset(-tp.width / 2, -77));
   }
 }

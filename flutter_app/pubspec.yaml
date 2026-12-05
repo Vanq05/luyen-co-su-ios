@@ -1,7 +1,7 @@
 name: luyen_co_su
 description: "Cổ Chân Nhân: Cổ Tiên Lộ — Game hành động nhập vai 2D Pixel Art thuần iOS (Flutter + Flame + Cloudflare)."
 publish_to: "none"
-version: 1.0.0+21
+version: 1.0.0+22
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -21,6 +21,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon.png
+    - assets/baked/manifest.json
+    - assets/baked/maps/
+    - assets/baked/characters/
+    - assets/baked/monsters/
+    - assets/baked/garden/
+    - assets/baked/gu_icons/
+    - assets/baked/vfx/
     - assets/sprites/characters/
     - assets/sprites/enemies/
     - assets/sprites/vfx/
