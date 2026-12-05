@@ -1,6 +1,7 @@
 import { drawCustomCharacterPreview } from "../character/CharacterSpriteBuilder.js";
 import { COMBO_SYNERGY_RECIPES, resolveMultiGuKillerMove } from "../combat/SkillVfxAndCombos.js";
 import { RANK_ESSENCE_COLORS } from "../config/constants.js";
+import { getWorkerApiUrl, setWorkerApiUrl } from "../config/workerConfig.js";
 import {
   APERTURE_WALL_NAMES,
   BREAKTHROUGH_REQUIREMENTS,
@@ -966,11 +967,36 @@ export class GameModals {
         </div>`
       )
       .join("");
+    const onlineList = [...(this.onlineHub?.remotePlayers?.values?.() ?? [])];
+    const onlineRows =
+      onlineList.length > 0
+        ? onlineList
+            .map(
+              (rp) => `
+          <div class="ctl-box" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <div class="ctl-box-title">${rp.name} <span style="color:${rp.path_color || "#5ef2d6"};font-size:11px">[${rp.path_name || "Tán Tu"} · Chuyển ${rp.realm_level ?? 1}]</span></div>
+              <div class="ctl-sub-txt">Đang ở: ${WORLD_MAPS[rp.scene]?.name || rp.scene} · HP ${rp.hp ?? 100}/${rp.maxHp ?? 100}</div>
+            </div>
+            <button type="button" class="ctl-btn-crimson" data-pvp-challenge="${rp.char_key}">Thách Đấu PvP</button>
+          </div>`
+            )
+            .join("")
+        : `<div class="ctl-sub-txt" style="margin-bottom:8px;opacity:0.8">${
+            this.onlineHub?.isRealtimeConnected?.()
+              ? "Hiện chưa có người chơi nào khác cùng khu vực để thách đấu."
+              : "Chưa kết nối phòng chơi Cloudflare Workers (mở Cài Đặt để nhập link Worker và đăng nhập)."
+          }</div>`;
+
     return `
-      <div class="ctl-sub-txt" style="margin-bottom:8px">
-        Chọn đối thủ để mở trận sinh tử tỷ thí ngay trên đá xanh Bát Quái Cổ Nguyệt Lôi Đài (4 trụ hỏa thú bùng cháy):
+      <div class="ctl-box" style="margin-bottom:8px">
+        <div class="ctl-box-title">⚔ Thách Đấu Người Chơi Online (PvP Thời Gian Thực)</div>
+        <div style="margin-top:6px">${onlineRows}</div>
       </div>
-      <div class="ctl-scroll-list" style="max-height:310px">${rows}</div>
+      <div class="ctl-sub-txt" style="margin-bottom:8px">
+        Hoặc chọn đối thủ NPC Gia Tộc để mở trận tỷ thí ngay trên đá xanh Bát Quái Cổ Nguyệt Lôi Đài:
+      </div>
+      <div class="ctl-scroll-list" style="max-height:245px">${rows}</div>
     `;
   }
 
@@ -987,8 +1013,23 @@ export class GameModals {
     };
     const joyPct = Math.round((layout.joystick?.scale ?? 1) * 100);
     const skillPct = Math.round((layout.skills?.scale ?? 1) * 100);
+    const curWorkerUrl = getWorkerApiUrl();
+    const wsBadge = this.onlineHub?.isRealtimeConnected?.()
+      ? `<span style="color:#8de84a">● Đã kết nối phòng chơi (${this.onlineHub.onlineCount} người)</span>`
+      : curWorkerUrl
+        ? `<span style="color:#f0a848">○ Chưa vào phòng / Offline</span>`
+        : `<span style="color:#9ba3b0">○ Chưa cấu hình Worker URL (Chế độ Offline)</span>`;
     return `
       <div class="ctl-box">
+        <div class="ctl-box-title">Máy Chủ Online Cloudflare Workers ${wsBadge}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+          <input id="inp-worker-url" type="url" placeholder="https://cotienlo-online.ten-ban.workers.dev" value="${curWorkerUrl}" style="flex:1;min-width:210px" />
+          <button type="button" id="btn-save-worker-url" class="ctl-btn-jade">Lưu & Kết Nối</button>
+          <button type="button" id="btn-test-worker-url" class="ctl-btn-gold">Kiểm Tra</button>
+        </div>
+      </div>
+
+      <div class="ctl-box" style="margin-top:8px">
         <div class="ctl-box-title">Tùy Chọn & Tài Khoản</div>
         <div class="ctl-btn-row" style="margin-top:8px;flex-wrap:wrap">
           <button type="button" id="btn-toggle-sfx" class="ctl-parch-btn">${isMuted ? "Đang Tắt Âm" : "Đang Bật Âm"}</button>
@@ -1706,6 +1747,52 @@ export class GameModals {
         this.close();
         this.world.startShadowArena(opp);
       });
+    });
+
+    this.root.querySelectorAll("[data-pvp-challenge]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        try {
+          this.onlineHub?.challengePlayer?.(btn.dataset.pvpChallenge);
+          this.close();
+        } catch (err) {
+          this._flash(err?.message || "Không gửi được lời thách đấu.", "fail");
+        }
+      });
+    });
+
+    this.root.querySelector("#btn-save-worker-url")?.addEventListener("click", () => {
+      const val = this.root.querySelector("#inp-worker-url")?.value ?? "";
+      const saved = setWorkerApiUrl(val);
+      if (saved && this.account?.isLoggedIn?.()) {
+        this.onlineHub?.connect?.(this.world?.currentMapId || "ta_gia_trai", this.player);
+        this._flash(`Đã lưu máy chủ ${saved} và kết nối phòng chơi!`);
+      } else if (saved) {
+        this._flash(`Đã lưu ${saved}. Hãy đăng nhập Tài Khoản Đám Mây để chơi Online!`);
+      } else {
+        this.onlineHub?.disconnect?.();
+        this._flash("Đã chuyển sang chế độ Offline (đã xóa Worker URL).");
+      }
+      this.render();
+    });
+
+    this.root.querySelector("#btn-test-worker-url")?.addEventListener("click", async () => {
+      const raw = this.root.querySelector("#inp-worker-url")?.value ?? "";
+      const saved = setWorkerApiUrl(raw);
+      if (!saved) {
+        this._flash("Vui lòng nhập đường dẫn Cloudflare Worker trước.", "fail");
+        return;
+      }
+      try {
+        const res = await fetch(`${saved}/api/health`);
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          this._flash(`Kết nối thành công! DB=${data.hasDB ? "OK" : "Chưa gắn"}, DO=${data.hasDurableObjects ? "OK" : "Thiếu"}`);
+        } else {
+          this._flash(`Máy chủ trả về lỗi (${res.status})`, "fail");
+        }
+      } catch (err) {
+        this._flash(`Không kết nối được: ${err?.message || "Mạng lỗi"}`, "fail");
+      }
     });
   }
 }

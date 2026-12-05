@@ -3,7 +3,7 @@ import {
   normalizeAppearance,
 } from "../character/CharacterSpriteBuilder.js";
 import { getStageInfo } from "../data/CultivationData.js";
-import { SUPABASE_KEY, SUPABASE_URL } from "../config/supabaseConfig.js";
+import { getWorkerApiUrl } from "../config/workerConfig.js";
 
 const STORAGE_KEY = "cotienlo_save_v1";
 
@@ -131,7 +131,7 @@ export class AccountManager {
   }
 
   isConfigured() {
-    return Boolean(SUPABASE_URL && SUPABASE_KEY && !SUPABASE_URL.includes("YOUR_PROJECT"));
+    return Boolean(getWorkerApiUrl());
   }
 
   getActiveCharacter() {
@@ -324,20 +324,19 @@ export class AccountManager {
     }
   }
 
-  async _callAuthFunction(payload) {
-    if (!this.isConfigured()) throw new Error("Chưa cấu hình kết nối Supabase.");
+  async _callWorkerAuth(endpoint, payload) {
+    const base = getWorkerApiUrl();
+    if (!base) {
+      throw new Error("Chưa nhập địa chỉ Cloudflare Worker (nhấn ⚙ Cài Đặt hoặc màn Đăng Nhập để điền link .workers.dev).");
+    }
     const res = await fetchWithTimeout(
-      `${SUPABASE_URL}/functions/v1/account-auth`,
+      `${base}${endpoint}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       },
-      7000
+      8000
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.error) throw new Error(data.error || `Lỗi xác thực (${res.status})`);
@@ -352,12 +351,11 @@ export class AccountManager {
     if (!password || password.length < 6) {
       throw new Error("Mật khẩu phải từ 6 ký tự trở lên.");
     }
-    const res = await this._callAuthFunction({
-      action: "register",
+    const res = await this._callWorkerAuth("/api/auth/register", {
       username: cleanUser,
       email: email ? String(email).trim() : "",
       password,
-      daoHieu: daoHieu ? String(daoHieu).trim() : "Vô Danh Cổ Sư",
+      daoHieu: daoHieu ? String(daoHieu).trim() : cleanUser,
       snapshot: this.getSyncPayload(),
     });
     this.guestMode = false;
@@ -372,7 +370,7 @@ export class AccountManager {
   async login({ identifier, password }) {
     const cleanId = String(identifier ?? "").trim();
     if (!cleanId || !password) throw new Error("Vui lòng nhập Tên tài khoản và Mật khẩu.");
-    const res = await this._callAuthFunction({ action: "login", identifier: cleanId, password });
+    const res = await this._callWorkerAuth("/api/auth/login", { identifier: cleanId, password });
     this.guestMode = false;
     this.session = res.session;
     this.activeSlotIndex = null;
@@ -394,50 +392,25 @@ export class AccountManager {
   }
 
   async ensureFreshToken() {
-    if (!this.session?.refresh_token) return false;
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (this.session.expires_at && this.session.expires_at - 90 > nowSec) return true;
-    try {
-      const res = await fetchWithTimeout(
-        `${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
-          body: JSON.stringify({ refresh_token: this.session.refresh_token }),
-        },
-        5000
-      );
-      if (!res.ok) return false;
-      const data = await res.json();
-      if (data.access_token) {
-        this.session = {
-          access_token: data.access_token,
-          refresh_token: data.refresh_token ?? this.session.refresh_token,
-          expires_at: data.expires_at ?? nowSec + (data.expires_in ?? 3600),
-          user: data.user ?? this.session.user,
-        };
-        this.saveLocal();
-        return true;
-      }
-    } catch {
-      return false;
-    }
-    return false;
+    return Boolean(this.session?.access_token);
   }
 
   async pullFromCloud() {
-    if (!this.isLoggedIn() || !this.isConfigured()) return false;
+    const base = getWorkerApiUrl();
+    if (!this.isLoggedIn() || !base) return false;
     try {
-      await this.ensureFreshToken();
-      const uid = encodeURIComponent(this.session.user.id);
       const res = await fetchWithTimeout(
-        `${SUPABASE_URL}/rest/v1/player_accounts?user_id=eq.${uid}&select=*`,
-        { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${this.session.access_token}` } },
-        5000
+        `${base}/api/account/me`,
+        { headers: { Authorization: `Bearer ${this.session.access_token}` } },
+        6000
       );
+      if (res.status === 401) {
+        this.syncStatus = "offline";
+        return false;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = await res.json();
-      if (Array.isArray(rows) && rows[0]) this._applyCloudRow(rows[0]);
+      const data = await res.json();
+      if (data?.account) this._applyCloudRow(data.account);
       this.syncStatus = "synced";
       this._emit();
       return true;
@@ -450,27 +423,24 @@ export class AccountManager {
 
   async syncCloud() {
     this.saveLocal();
-    if (!this.isLoggedIn() || !this.isConfigured()) {
+    const base = getWorkerApiUrl();
+    if (!this.isLoggedIn() || !base) {
       this.syncStatus = "offline";
       return false;
     }
     try {
-      await this.ensureFreshToken();
-      const uid = encodeURIComponent(this.session.user.id);
       const payload = this.getSyncPayload();
       const res = await fetchWithTimeout(
-        `${SUPABASE_URL}/rest/v1/player_accounts?user_id=eq.${uid}`,
+        `${base}/api/account/sync`,
         {
-          method: "PATCH",
+          method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            apikey: SUPABASE_KEY,
             Authorization: `Bearer ${this.session.access_token}`,
-            Prefer: "return=representation",
           },
           body: JSON.stringify(payload),
         },
-        6000
+        6500
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       this.syncStatus = "synced";

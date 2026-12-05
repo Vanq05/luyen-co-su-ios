@@ -14,6 +14,7 @@ import {
   randomizeAppearance,
 } from "../character/CharacterSpriteBuilder.js";
 import { GAME_HEIGHT, GAME_WIDTH } from "../config/constants.js";
+import { getWorkerApiUrl, setWorkerApiUrl } from "../config/workerConfig.js";
 import { CULTIVATION_PATHS, getStageInfo } from "../data/CultivationData.js";
 import { GU_CATALOG } from "../data/GuCatalog.js";
 import { plotRect } from "../engine/PixelSpriteBaker.js";
@@ -243,6 +244,10 @@ export class GateScreens {
               <span>Mật khẩu *</span>
               <input id="gate-password" type="password" autocomplete="current-password" placeholder="••••••" required />
             </label>
+            <label class="acc-field">
+              <span>Server Cloudflare Workers (để trống nếu chơi Offline)</span>
+              <input id="gate-worker-url" type="url" placeholder="https://cotienlo-online.ten-ban.workers.dev" value="${getWorkerApiUrl()}" />
+            </label>
 
             ${
               this.authMessage
@@ -251,11 +256,11 @@ export class GateScreens {
             }
 
             <div class="gate-auth-actions">
-              <button type="submit" class="ctl-btn-jade" ${this.authBusy ? "disabled" : ""}>
+              <button type="submit" class="ctl-btn-crimson" ${this.authBusy ? "disabled" : ""}>
                 ${this.authBusy ? "Đang kết nối..." : isReg ? "Đăng Ký & Bước Vào Nam Cương" : "Vào Giang Hồ"}
               </button>
-              <button type="button" id="gate-guest-btn" class="ctl-btn-gold" ${this.authBusy ? "disabled" : ""}>
-                Quay Lại Chơi Offline Trên Máy
+              <button type="button" id="gate-guest-btn" class="ctl-btn-jade" ${this.authBusy ? "disabled" : ""}>
+                Chơi Offline Trên Máy
               </button>
             </div>
           </form>
@@ -288,6 +293,8 @@ export class GateScreens {
       this.authMessage = "";
       this.authError = false;
       const password = this.root.querySelector("#gate-password")?.value ?? "";
+      const workerInput = this.root.querySelector("#gate-worker-url")?.value ?? "";
+      setWorkerApiUrl(workerInput);
 
       try {
         if (this.authTab === "register") {

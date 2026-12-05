@@ -57,6 +57,7 @@ export class CotienloHUD {
     onPickTargetGu,
     onMinimapClick,
     onSendChat,
+    onRespondPvp,
   }) {
     this.hudRoot = hudRoot;
     this.worldToClient = worldToClient;
@@ -79,6 +80,7 @@ export class CotienloHUD {
     this.onPickTargetGu = onPickTargetGu;
     this.onMinimapClick = onMinimapClick;
     this.onSendChat = onSendChat;
+    this.onRespondPvp = onRespondPvp;
 
     this.questTab = "main";
     try {
@@ -192,6 +194,14 @@ export class CotienloHUD {
       <div id="hud-notice-banner" class="ctl-parch-notice" role="status">
         <span id="hud-notice-text" class="ctl-parch-notice-txt"></span>
         <button type="button" id="hud-notice-close" class="ctl-parch-notice-close" title="Đóng thông báo">×</button>
+      </div>
+
+      <div id="hud-pvp-invite-box" class="ctl-pvp-invite-box" style="display:none">
+        <div id="hud-pvp-invite-text" class="ctl-pvp-invite-txt"></div>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button type="button" id="hud-pvp-accept" class="ctl-btn-crimson" style="padding:3px 10px;font-size:10px">Nhận Chiến</button>
+          <button type="button" id="hud-pvp-decline" class="ctl-btn-gold" style="padding:3px 10px;font-size:10px">Từ Chối</button>
+        </div>
       </div>
 
       <!-- GÓC TRÊN-TRÁI: AVATAR TRÒN VIỀN ĐỒNG · MÁU / CHÂN NGUYÊN · CUỘN GIẤY NHIỆM VỤ -->
@@ -614,6 +624,8 @@ export class CotienloHUD {
     this.starterGuModal = this.hudRoot.querySelector("#hud-starter-gu-modal");
     this.starterGuGrid = this.hudRoot.querySelector("#hud-starter-gu-grid");
     this.starterAptEl = this.hudRoot.querySelector("#hud-starter-apt");
+    this.pvpInviteBox = this.hudRoot.querySelector("#hud-pvp-invite-box");
+    this.pvpInviteText = this.hudRoot.querySelector("#hud-pvp-invite-text");
     this.ritualPanel = this.hudRoot.querySelector("#hud-ritual-panel");
     this.ritualStepVal = this.hudRoot.querySelector("#hud-ritual-step-val");
     this.ritualBar = this.hudRoot.querySelector("#hud-ritual-bar");
@@ -907,6 +919,14 @@ export class CotienloHUD {
     });
     this.exitInstBtn?.addEventListener("click", () => this.onExitInstance?.());
     this.hudRoot.querySelector("#hud-pvp-btn")?.addEventListener("click", () => this.onTogglePvp?.());
+    this.hudRoot.querySelector("#hud-pvp-accept")?.addEventListener("click", () => {
+      if (this.pvpInviteBox) this.pvpInviteBox.style.display = "none";
+      this.onRespondPvp?.(true);
+    });
+    this.hudRoot.querySelector("#hud-pvp-decline")?.addEventListener("click", () => {
+      if (this.pvpInviteBox) this.pvpInviteBox.style.display = "none";
+      this.onRespondPvp?.(false);
+    });
 
     this.chatMinBtn?.addEventListener("click", () => {
       this.setChatCollapsed(!this.chatCollapsed);
@@ -1299,6 +1319,17 @@ export class CotienloHUD {
   }
 
   syncOnlineFeed(onlineHub) {
+    if (this.pvpInviteBox) {
+      const inv = onlineHub?.pendingPvpInvite;
+      if (inv) {
+        this.pvpInviteBox.style.display = "block";
+        if (this.pvpInviteText) {
+          this.pvpInviteText.textContent = `⚔ ${inv.fromName} (${inv.fromPath || "Cổ Sư"}) mời tỷ thí Lôi Đài!`;
+        }
+      } else {
+        this.pvpInviteBox.style.display = "none";
+      }
+    }
     if (!onlineHub?.messages || this.chatMuted) return;
     this._renderChat(onlineHub.messages);
   }
@@ -1756,12 +1787,14 @@ export class CotienloHUD {
       ctx.fillRect(Math.round(e.x * sx - 1), Math.round(e.y * sy - 1), 2.5, 2.5);
     }
 
-    // Khung tầm nhìn Camera (960x540)
+    // Khung tầm nhìn Camera thích ứng theo độ phân giải thực tế trên điện thoại/PC
     const camX = (world.camera?.x ?? 0) * sx;
     const camY = (world.camera?.y ?? 0) * sy;
+    const vw = window.__ctlRenderer?.width ?? GAME_WIDTH;
+    const vh = window.__ctlRenderer?.height ?? GAME_HEIGHT;
     ctx.strokeStyle = "rgba(255, 248, 224, 0.5)";
     ctx.lineWidth = 1;
-    ctx.strokeRect(Math.round(camX), Math.round(camY), Math.round(GAME_WIDTH * sx), Math.round(GAME_HEIGHT * sy));
+    ctx.strokeRect(Math.round(camX), Math.round(camY), Math.round(vw * sx), Math.round(vh * sy));
 
     // Điểm vị trí & hướng nhìn pixel của người chơi
     const px = Math.round(player.x * sx);

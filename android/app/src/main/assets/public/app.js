@@ -2601,9 +2601,39 @@
     { id: "phantom_snowwolf", name: "H\u01B0 \u1EA2nh Tuy\u1EBFt Lang V\u01B0\u01A1ng", color: "#9ee8ff", dmgMult: 1.25, desc: "G\u1EA7m b\u0103ng l\xE0m ch\u1EADm 50%" }
   ];
 
-  // src/config/supabaseConfig.js
-  var SUPABASE_URL = "https://fvgnwwdrkljkznarzwhp.supabase.co";
-  var SUPABASE_KEY = "sb_publishable_CDUdNRyCU71pnnjH7mjJ-g_H14buxZK";
+  // src/config/workerConfig.js
+  var DEFAULT_WORKER_URL = "";
+  var WORKER_STORAGE_KEY = "ctl_worker_url";
+  function normalizeWorkerUrl(raw) {
+    const s = String(raw || "").trim().replace(/\/+$/, "");
+    if (!s) return "";
+    if (s.startsWith("http://") || s.startsWith("https://")) return s;
+    return `https://${s}`;
+  }
+  function getWorkerApiUrl() {
+    try {
+      const saved = localStorage.getItem(WORKER_STORAGE_KEY);
+      if (saved) return normalizeWorkerUrl(saved);
+    } catch {
+    }
+    return normalizeWorkerUrl(DEFAULT_WORKER_URL);
+  }
+  function setWorkerApiUrl(url) {
+    const norm = normalizeWorkerUrl(url);
+    try {
+      if (norm) localStorage.setItem(WORKER_STORAGE_KEY, norm);
+      else localStorage.removeItem(WORKER_STORAGE_KEY);
+    } catch {
+    }
+    return norm;
+  }
+  function getWorkerWsUrl(mapId, params = {}) {
+    const base = getWorkerApiUrl();
+    if (!base) return "";
+    const wsBase = base.replace(/^https:\/\//i, "wss://").replace(/^http:\/\//i, "ws://");
+    const qs = new URLSearchParams(params);
+    return `${wsBase}/ws/world/${encodeURIComponent(mapId || "ta_gia_trai")}?${qs.toString()}`;
+  }
 
   // src/account/AccountManager.js
   var STORAGE_KEY = "cotienlo_save_v1";
@@ -2721,7 +2751,7 @@
       return this.isLoggedIn() || this.guestMode;
     }
     isConfigured() {
-      return Boolean(SUPABASE_URL && SUPABASE_KEY && !SUPABASE_URL.includes("YOUR_PROJECT"));
+      return Boolean(getWorkerApiUrl());
     }
     getActiveCharacter() {
       if (this.activeSlotIndex === null || this.activeSlotIndex === void 0) return null;
@@ -2895,20 +2925,19 @@
         this.profile.total_playtime_sec += whole;
       }
     }
-    async _callAuthFunction(payload) {
-      if (!this.isConfigured()) throw new Error("Ch\u01B0a c\u1EA5u h\xECnh k\u1EBFt n\u1ED1i Supabase.");
+    async _callWorkerAuth(endpoint, payload) {
+      const base = getWorkerApiUrl();
+      if (!base) {
+        throw new Error("Ch\u01B0a nh\u1EADp \u0111\u1ECBa ch\u1EC9 Cloudflare Worker (nh\u1EA5n \u2699 C\xE0i \u0110\u1EB7t ho\u1EB7c m\xE0n \u0110\u0103ng Nh\u1EADp \u0111\u1EC3 \u0111i\u1EC1n link .workers.dev).");
+      }
       const res = await fetchWithTimeout(
-        `${SUPABASE_URL}/functions/v1/account-auth`,
+        `${base}${endpoint}`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         },
-        7e3
+        8e3
       );
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.error) throw new Error(data.error || `L\u1ED7i x\xE1c th\u1EF1c (${res.status})`);
@@ -2922,12 +2951,11 @@
       if (!password || password.length < 6) {
         throw new Error("M\u1EADt kh\u1EA9u ph\u1EA3i t\u1EEB 6 k\xFD t\u1EF1 tr\u1EDF l\xEAn.");
       }
-      const res = await this._callAuthFunction({
-        action: "register",
+      const res = await this._callWorkerAuth("/api/auth/register", {
         username: cleanUser,
         email: email ? String(email).trim() : "",
         password,
-        daoHieu: daoHieu ? String(daoHieu).trim() : "V\xF4 Danh C\u1ED5 S\u01B0",
+        daoHieu: daoHieu ? String(daoHieu).trim() : cleanUser,
         snapshot: this.getSyncPayload()
       });
       this.guestMode = false;
@@ -2941,7 +2969,7 @@
     async login({ identifier, password }) {
       const cleanId = String(identifier ?? "").trim();
       if (!cleanId || !password) throw new Error("Vui l\xF2ng nh\u1EADp T\xEAn t\xE0i kho\u1EA3n v\xE0 M\u1EADt kh\u1EA9u.");
-      const res = await this._callAuthFunction({ action: "login", identifier: cleanId, password });
+      const res = await this._callWorkerAuth("/api/auth/login", { identifier: cleanId, password });
       this.guestMode = false;
       this.session = res.session;
       this.activeSlotIndex = null;
@@ -2961,49 +2989,24 @@
       this._emit();
     }
     async ensureFreshToken() {
-      if (!this.session?.refresh_token) return false;
-      const nowSec = Math.floor(Date.now() / 1e3);
-      if (this.session.expires_at && this.session.expires_at - 90 > nowSec) return true;
-      try {
-        const res = await fetchWithTimeout(
-          `${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
-            body: JSON.stringify({ refresh_token: this.session.refresh_token })
-          },
-          5e3
-        );
-        if (!res.ok) return false;
-        const data = await res.json();
-        if (data.access_token) {
-          this.session = {
-            access_token: data.access_token,
-            refresh_token: data.refresh_token ?? this.session.refresh_token,
-            expires_at: data.expires_at ?? nowSec + (data.expires_in ?? 3600),
-            user: data.user ?? this.session.user
-          };
-          this.saveLocal();
-          return true;
-        }
-      } catch {
-        return false;
-      }
-      return false;
+      return Boolean(this.session?.access_token);
     }
     async pullFromCloud() {
-      if (!this.isLoggedIn() || !this.isConfigured()) return false;
+      const base = getWorkerApiUrl();
+      if (!this.isLoggedIn() || !base) return false;
       try {
-        await this.ensureFreshToken();
-        const uid = encodeURIComponent(this.session.user.id);
         const res = await fetchWithTimeout(
-          `${SUPABASE_URL}/rest/v1/player_accounts?user_id=eq.${uid}&select=*`,
-          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${this.session.access_token}` } },
-          5e3
+          `${base}/api/account/me`,
+          { headers: { Authorization: `Bearer ${this.session.access_token}` } },
+          6e3
         );
+        if (res.status === 401) {
+          this.syncStatus = "offline";
+          return false;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows[0]) this._applyCloudRow(rows[0]);
+        const data = await res.json();
+        if (data?.account) this._applyCloudRow(data.account);
         this.syncStatus = "synced";
         this._emit();
         return true;
@@ -3015,27 +3018,24 @@
     }
     async syncCloud() {
       this.saveLocal();
-      if (!this.isLoggedIn() || !this.isConfigured()) {
+      const base = getWorkerApiUrl();
+      if (!this.isLoggedIn() || !base) {
         this.syncStatus = "offline";
         return false;
       }
       try {
-        await this.ensureFreshToken();
-        const uid = encodeURIComponent(this.session.user.id);
         const payload = this.getSyncPayload();
         const res = await fetchWithTimeout(
-          `${SUPABASE_URL}/rest/v1/player_accounts?user_id=eq.${uid}`,
+          `${base}/api/account/sync`,
           {
-            method: "PATCH",
+            method: "PUT",
             headers: {
               "Content-Type": "application/json",
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${this.session.access_token}`,
-              Prefer: "return=representation"
+              Authorization: `Bearer ${this.session.access_token}`
             },
             body: JSON.stringify(payload)
           },
-          6e3
+          6500
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         this.syncStatus = "synced";
@@ -18591,7 +18591,112 @@
       this.banLongPillars = [];
       this.banLongBreathTimer = 28;
       this.banLongBreathWarn = 0;
+      if (this.onlineHub?.onEvent) {
+        this._unsubOnline = this.onlineHub.onEvent((ev) => this._handleOnlineEvent(ev));
+      }
       this.loadMap(this.currentMapId);
+    }
+    _handleOnlineEvent(ev) {
+      if (!ev) return;
+      if (ev.type === "boss_sync") {
+        const target = this.enemies.find(
+          (e) => e.typeId === ev.typeId && `${this.onlineHub.activeMapId}:${e.spawnerId || e.typeId}` === ev.enemyKey
+        );
+        if (target && Number.isFinite(ev.hp) && ev.hp < target.hp) {
+          target.hp = Math.max(1, ev.hp);
+          target.hurtFlash = 0.1;
+        }
+      } else if (ev.type === "boss_killed") {
+        const target = this.enemies.find(
+          (e) => e.typeId === ev.typeId && `${this.onlineHub.activeMapId}:${e.spawnerId || e.typeId}` === ev.enemyKey
+        );
+        const myKey = this.onlineHub?.getMyCharKey();
+        const joined = Array.isArray(ev.contributors) && ev.contributors.includes(myKey);
+        if (target && target.hp > 0) {
+          target.hp = 0;
+          if (joined && ev.killerKey !== myKey) {
+            this._onEnemyKilled(target);
+            this.addFloatingText(this.player.x, this.player.y - 36, `H\u1EE3p K\xEDch H\u1EA1 [${ev.enemyName}] c\xF9ng ${ev.killerName}!`, "#ffd15c");
+          }
+          const idx = this.enemies.indexOf(target);
+          if (idx >= 0) this.enemies.splice(idx, 1);
+        }
+      } else if (ev.type === "skill_cast") {
+        if (Number.isFinite(ev.x) && Number.isFinite(ev.y)) {
+          this.hitSparks.push(...createHitSparks(ev.x, ev.y - 8, ev.color || "#5ef2d6", 6, "spark"));
+          this.playerProjectiles.push({
+            x: ev.x,
+            y: ev.y - 8,
+            vx: Math.cos(ev.angle ?? 0) * 215,
+            vy: Math.sin(ev.angle ?? 0) * 215,
+            speed: 215,
+            radius: 10,
+            damage: 0,
+            pierceLeft: 1,
+            homing: false,
+            hitIds: /* @__PURE__ */ new Set(["__remote_cosmetic__"]),
+            trail: [],
+            life: 0.45,
+            projStyle: ev.projStyle || "crescent_moon",
+            color: ev.color || "#5ef2d6",
+            secondaryColor: "#ffffff",
+            isCosmeticRemote: true
+          });
+        }
+      } else if (ev.type === "pvp_invite") {
+        this.addFloatingText(this.player.x, this.player.y - 36, `${ev.fromName} th\xE1ch \u0111\u1EA5u L\xF4i \u0110\xE0i!`, "#ff8d66");
+      } else if (ev.type === "pvp_start") {
+        this.startLivePvpMatch(ev);
+      } else if (ev.type === "pvp_hit") {
+        const myKey = this.onlineHub?.getMyCharKey();
+        if (ev.targetKey === myKey) {
+          this.player.takeDamage(ev.damage || 10, this._playerEvents());
+          this.hitSparks.push(...createHitSparks(this.player.x, this.player.y - 10, "#ff4d5a", 10, "shatter"));
+        }
+        this.onStateChange?.(this);
+      } else if (ev.type === "pvp_result") {
+        const myKey = this.onlineHub?.getMyCharKey();
+        if (ev.winnerKey === myKey) {
+          this.player.honorPoints += 180;
+          this.player.nguyenThach += 200;
+          this.sfx?.play("fusionSuccess");
+          this.addFloatingText(this.player.x, this.player.y - 40, "TH\u1EAENG L\xD4I \u0110\xC0I PVP! +180 Vinh D\u1EF1 \xB7 +200 Th\u1EA1ch", "#ffd257");
+        } else {
+          this.player.honorPoints += 40;
+          this.addFloatingText(this.player.x, this.player.y - 40, `Thua ${ev.winnerName} t\u1EA1i L\xF4i \u0110\xE0i! (+40 Vinh D\u1EF1)`, "#ff8d66");
+        }
+        setTimeout(() => {
+          if (this.mode === "arena") this.exitInstance();
+        }, 1700);
+        this.onStateChange?.(this);
+      } else if (ev.type === "pvp_status" || ev.type === "pvp_error") {
+        this.addFloatingText(this.player.x, this.player.y - 32, ev.message, ev.type === "pvp_error" ? "#ff6b78" : "#ffd257");
+      }
+    }
+    startLivePvpMatch(ev) {
+      const returnMap = this.currentMapId === "ta_gia_trai" ? "ta_gia_trai" : "ben_thuong";
+      const baseArena = WORLD_MAPS[returnMap] ?? WORLD_MAPS.ta_gia_trai;
+      const isClan = returnMap === "ta_gia_trai";
+      const arenaX = isClan ? 920 : 640;
+      const arenaY = isClan ? 356 : 430;
+      const mapDef = {
+        ...baseArena,
+        id: isClan ? "arena_clan" : "arena_shadow",
+        name: `L\xF4i \u0110\xE0i PvP \xB7 vs ${ev.opp?.name || "\u0110\u1EA1o H\u1EEFu"}`,
+        subtitle: "T\u1EF7 Th\xED Th\u1EDDi Gian Th\u1EF1c Qua Cloudflare Workers",
+        portals: []
+      };
+      this.mode = "arena";
+      this.activeInstance = { opponent: ev.opp, mapDef, returnMap, isLivePvp: true, matchId: ev.matchId };
+      const isP1 = ev.p1?.charKey === this.onlineHub?.getMyCharKey();
+      this.player.x = isP1 ? arenaX - 48 : arenaX + 48;
+      this.player.y = isP1 ? arenaY + 20 : arenaY - 20;
+      this.player.recalculateStats(true);
+      this.enemies = [];
+      this.spawners = [];
+      this.onlineHub?.switchMap(mapDef.id, this.player);
+      this.addFloatingText(this.player.x, this.player.y - 34, `Khai Chi\u1EBFn PvP v\u1EDBi ${ev.opp?.name || "\u0110\u1ED1i Th\u1EE7"}!`, "#ff5e6c");
+      this.onStateChange?.(this);
     }
     getMapDef() {
       if (this.mode === "dungeon" && this.activeInstance?.mapDef) return this.activeInstance.mapDef;
@@ -18657,6 +18762,7 @@
       else this.weather = "clear";
       this._advanceQuest("enter_map", { mapId: mapDef.id });
       this.syncMainQuestState();
+      this.onlineHub?.switchMap?.(mapDef.id, this.player);
       this.addFloatingText(this.player.x, this.player.y - 28, mapDef.name, "#d9b25f");
       if (this.pendingAutoTravel) {
         this._continuePendingAutoTravel();
@@ -19784,11 +19890,13 @@
             });
           }
           this.spawnVfx(gu.vfxKey ?? "vfx/nguyet-quang", this.player.x + Math.cos(ang) * 20, this.player.y - 8 + Math.sin(ang) * 20, { angle: ang, scale: 0.55 });
+          this.onlineHub?.sendSkillCast?.({ x: this.player.x, y: this.player.y, angle: ang, projStyle: gu.projStyle || "crescent_moon", color: gu.color || "#5ef2d6", label: gu.name });
           this.sfx?.play(gu.homing ? "blood" : "slash");
         } else if (gu.aimType === "arc") {
           this.hitSparks.push(...createHitSparks(this.player.x + Math.cos(ang) * 30, this.player.y - 8 + Math.sin(ang) * 30, gu.color || "#e69b45", 8, "spark"));
           this.spawnVfx(gu.vfxKey ?? "vfx/huyet-nguyet", this.player.x + Math.cos(ang) * 24, this.player.y - 6 + Math.sin(ang) * 24, { angle: ang, scale: 0.75 });
           this._damageInCone(this.player.x, this.player.y - 6, ang, gu.arcSpread ?? Math.PI * 0.5, gu.range ?? 100, dmg, gu);
+          this.onlineHub?.sendSkillCast?.({ x: this.player.x, y: this.player.y, angle: ang, projStyle: "boar_cleave", color: gu.color || "#e69b45", label: gu.name });
           this.sfx?.play("fire");
         } else if (gu.aimType === "aoe") {
           const dist = Math.max(24, (gu.range ?? 120) * Math.max(0.35, distanceRatio));
@@ -19797,6 +19905,7 @@
           this.hitSparks.push(...createHitSparks(tx, ty, gu.color || "#ff7b39", 10, "shatter"));
           this.spawnVfx(gu.vfxKey ?? "vfx/hoa-than", tx, ty, { scale: 0.65 });
           this._damageInCircle(tx, ty, gu.radius ?? 36, dmg, gu);
+          this.onlineHub?.sendSkillCast?.({ x: tx, y: ty, angle: ang, projStyle: gu.projStyle || "fire_orb", color: gu.color || "#ff7b39", label: gu.name });
           this.sfx?.play("fire");
         }
       } else {
@@ -19864,6 +19973,15 @@
       for (const e of this.enemies) {
         if (pred(e.x, e.y, e.radius)) {
           this._damageEnemy(e, dmg, gu);
+        }
+      }
+      if (this.mode === "arena" && this.activeInstance?.isLivePvp && this.onlineHub?.activePvpMatch) {
+        const oppKey = this.onlineHub.activePvpMatch.oppKey;
+        const opp = this.onlineHub.remotePlayers.get(oppKey);
+        if (opp && pred(opp.x, opp.y, 16)) {
+          this.onlineHub.sendPvpHit(dmg);
+          this.hitSparks.push(...createHitSparks(opp.x, opp.y - 12, "#ff5e6c", 8, "spark"));
+          this.addFloatingText(opp.x, opp.y - 26, `-${dmg} PvP`, "#ff5e6c");
         }
       }
     }
@@ -19942,6 +20060,9 @@
       this.spawnVfx("vfx/hit-spark", e.x, e.y - 8, { scale: 0.45 });
       this.addFloatingText(e.x, e.y - 18, isCrit ? `Ch\xED M\u1EA1ng -${dmg}!` : `-${dmg}`, isCrit ? "#ff9e5e" : "#ffe082");
       this.sfx?.play("hit");
+      if (this.mode === "world" && e.ai !== "dummy") {
+        this.onlineHub?.sendEnemyHit?.(e, dmg);
+      }
       if (e.typeId === "coc_thao_nhan" && e.hp <= 0) {
         this._onEnemyKilled(e);
         e.hp = e.maxHp;
@@ -20300,6 +20421,16 @@
             pr.pierceLeft -= 1;
             this._damageEnemy(e, pr.damage, pr.gu);
             if (pr.pierceLeft <= 0) break;
+          }
+        }
+        if (!pr.isCosmeticRemote && this.mode === "arena" && this.activeInstance?.isLivePvp && this.onlineHub?.activePvpMatch) {
+          const opp = this.onlineHub.remotePlayers.get(this.onlineHub.activePvpMatch.oppKey);
+          if (opp && !pr.hitIds.has(opp.char_key) && Math.hypot(opp.x - pr.x, opp.y - 8 - pr.y) <= 18 + pr.radius) {
+            pr.hitIds.add(opp.char_key);
+            pr.pierceLeft -= 1;
+            this.onlineHub.sendPvpHit(pr.damage);
+            this.hitSparks.push(...createHitSparks(opp.x, opp.y - 10, "#ff5e6c", 8, "spark"));
+            this.addFloatingText(opp.x, opp.y - 26, `-${pr.damage} PvP`, "#ff5e6c");
           }
         }
         if (pr.pierceLeft <= 0 || pr.life <= 0) this.playerProjectiles.splice(i, 1);
@@ -20960,12 +21091,17 @@
     }
     _renderRemotePlayer(ctx, rp) {
       const rpSheets = getCharacterSheets(rp.appearance);
-      const rpSheet = rp.isWalking ? rpSheets.run : rpSheets.idle;
+      const stName = rp.animState && rpSheets[rp.animState] ? rp.animState : rp.isWalking ? "run" : "idle";
+      const rpSheet = rpSheets[stName] ?? rpSheets.idle;
       const fi = getSheetFrameIndex(rpSheet, rp.animTime ?? this.time, true);
       drawSheetFrame(ctx, rpSheet, fi, rp.x, rp.y, { flipX: Math.cos(rp.facing ?? 0) < -0.15 });
+      const isPvpOpp = Boolean(this.activeInstance?.isLivePvp && this.onlineHub?.activePvpMatch?.oppKey === rp.char_key);
+      const hpPct = Math.max(0, Math.min(1, (rp.hp ?? 100) / Math.max(1, rp.maxHp ?? 100)));
+      plotRect(ctx, Math.round(rp.x - 16), Math.round(rp.y - 54), 32, 4, "#06080d");
+      plotRect(ctx, Math.round(rp.x - 15), Math.round(rp.y - 53), Math.max(1, Math.round(30 * hpPct)), 2, isPvpOpp ? "#ff384c" : "#2e6be6");
       ctx.save();
       ctx.font = "700 8.5px 'Be Vietnam Pro', sans-serif";
-      drawCrispPixelText(ctx, rp.name, rp.x, rp.y - 62, "#e4ebf5", "#06080d");
+      drawCrispPixelText(ctx, `${rp.name}`, rp.x, rp.y - 62, isPvpOpp ? "#ff8a8a" : rp.path_color || "#e4ebf5", "#06080d");
       ctx.restore();
     }
     _renderMainPlayer(ctx) {
@@ -21629,35 +21765,279 @@
       this.leaderboard = [];
       this.messages = [];
       this.onlineCount = 1;
+      this.wsStatus = "offline";
+      this.activeMapId = "ta_gia_trai";
+      this.pendingPvpInvite = null;
+      this.activePvpMatch = null;
       this.listeners = /* @__PURE__ */ new Set();
+      this.eventListeners = /* @__PURE__ */ new Set();
+      this._ws = null;
+      this._reconnectTimer = null;
+      this._moveSendTimer = 0;
       this._heartbeatTimer = 0;
-      this._pollTimer = 0;
-      this._busyPoll = false;
-      this._busyPush = false;
+      this._rankPollTimer = 0;
+      this._lastSentSig = "";
+      this._lastPlayerRef = null;
+      this._lastWorldRef = null;
     }
     onChange(fn) {
       this.listeners.add(fn);
       return () => this.listeners.delete(fn);
     }
+    onEvent(fn) {
+      this.eventListeners.add(fn);
+      return () => this.eventListeners.delete(fn);
+    }
     _emit() {
       for (const fn of this.listeners) fn(this);
     }
+    _emitEvent(ev) {
+      for (const fn of this.eventListeners) fn(ev);
+    }
     getMyCharKey() {
-      if (!this.account.isLoggedIn() || this.account.activeSlotIndex === null) return null;
-      return `${this.account.session.user.id}:${this.account.activeSlotIndex}`;
+      if (this.account.isLoggedIn() && this.account.activeSlotIndex !== null) {
+        return `${this.account.session.user.id}:${this.account.activeSlotIndex}`;
+      }
+      const ch = this.account.getActiveCharacter();
+      return ch?.id ? `local:${ch.id}` : null;
+    }
+    isRealtimeConnected() {
+      return Boolean(this._ws && this._ws.readyState === WebSocket.OPEN);
+    }
+    switchMap(mapId, player2 = null) {
+      const clean = String(mapId || "ta_gia_trai");
+      if (clean !== this.activeMapId || !this._ws || this._ws.readyState > WebSocket.OPEN) {
+        this.activeMapId = clean;
+        this.remotePlayers.clear();
+        this.connect(clean, player2);
+      } else if (player2) {
+        this._sendPresence(player2, clean, true);
+      }
+    }
+    disconnect() {
+      clearTimeout(this._reconnectTimer);
+      if (this._ws) {
+        try {
+          this._ws.onclose = null;
+          this._ws.close();
+        } catch {
+        }
+        this._ws = null;
+      }
+      this.wsStatus = "offline";
+      this.remotePlayers.clear();
+      this.onlineCount = 1;
+      this._emit();
+    }
+    connect(mapId = this.activeMapId, player2 = null) {
+      const base = getWorkerApiUrl();
+      const charKey = this.getMyCharKey();
+      if (!base || !charKey || !this.account.isLoggedIn()) {
+        this.disconnect();
+        return;
+      }
+      const ch = this.account.getActiveCharacter();
+      const wsUrl = getWorkerWsUrl(mapId, {
+        charKey,
+        name: ch?.name || this.account.profile?.dao_hieu || "C\u1ED5 S\u01B0",
+        mapId
+      });
+      if (!wsUrl) return;
+      this.disconnect();
+      this.wsStatus = "connecting";
+      this._emit();
+      try {
+        const ws = new WebSocket(wsUrl);
+        this._ws = ws;
+        ws.onopen = () => {
+          if (this._ws !== ws) return;
+          this.wsStatus = "connected";
+          this._lastSentSig = "";
+          if (player2 || this._lastPlayerRef) {
+            this._sendPresence(player2 || this._lastPlayerRef, mapId, true);
+          }
+          this.pollAll();
+          this._emit();
+        };
+        ws.onmessage = (evt) => {
+          if (this._ws !== ws) return;
+          let msg;
+          try {
+            msg = JSON.parse(evt.data);
+          } catch {
+            return;
+          }
+          this._handleWsMessage(msg);
+        };
+        ws.onclose = () => {
+          if (this._ws !== ws) return;
+          this._ws = null;
+          this.wsStatus = "offline";
+          this._emit();
+          if (this.account.isLoggedIn() && getWorkerApiUrl()) {
+            clearTimeout(this._reconnectTimer);
+            this._reconnectTimer = setTimeout(() => {
+              this.connect(this.activeMapId, this._lastPlayerRef);
+            }, 3e3);
+          }
+        };
+        ws.onerror = () => {
+        };
+      } catch {
+        this.wsStatus = "offline";
+        this._emit();
+      }
+    }
+    _upsertRemotePlayer(p) {
+      if (!p || !p.charKey || p.charKey === this.getMyCharKey()) return;
+      const prev = this.remotePlayers.get(p.charKey);
+      if (prev) {
+        prev.name = p.name || prev.name;
+        prev.scene = p.scene || prev.scene;
+        prev.targetX = Number(p.x ?? prev.targetX);
+        prev.targetY = Number(p.y ?? prev.targetY);
+        prev.facing = Number(p.facing ?? prev.facing);
+        prev.moving = Boolean(p.moving);
+        prev.animState = p.animState || (p.moving ? "run" : "idle");
+        prev.hp = Number(p.hp ?? prev.hp ?? 100);
+        prev.maxHp = Number(p.maxHp ?? prev.maxHp ?? 100);
+        prev.realm_level = p.realm_level ?? prev.realm_level ?? 1;
+        prev.path_name = p.path_name || prev.path_name;
+        prev.path_color = p.path_color || prev.path_color;
+        if (p.appearance) prev.appearance = normalizeAppearance(p.appearance);
+      } else {
+        this.remotePlayers.set(p.charKey, {
+          char_key: p.charKey,
+          name: p.name || "C\u1ED5 S\u01B0",
+          appearance: normalizeAppearance(p.appearance),
+          path_name: p.path_name || "Nguy\u1EC7t \u0110\u1EA1o",
+          path_color: p.path_color || "#5ef2d6",
+          realm_level: p.realm_level ?? 1,
+          scene: p.scene || this.activeMapId,
+          x: Number(p.x ?? 640),
+          y: Number(p.y ?? 450),
+          targetX: Number(p.x ?? 640),
+          targetY: Number(p.y ?? 450),
+          facing: Number(p.facing ?? 0),
+          moving: Boolean(p.moving),
+          isWalking: Boolean(p.moving),
+          animState: p.animState || "idle",
+          hp: Number(p.hp ?? 100),
+          maxHp: Number(p.maxHp ?? 100),
+          animTime: Math.random() * 2
+        });
+      }
+      this.onlineCount = Math.max(1, this.remotePlayers.size + 1);
+    }
+    _handleWsMessage(msg) {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "room_snapshot") {
+        this.remotePlayers.clear();
+        for (const p of msg.players || []) this._upsertRemotePlayer(p);
+        if (Array.isArray(msg.chat) && msg.chat.length) {
+          this.messages = msg.chat;
+        }
+        this.onlineCount = Math.max(1, this.remotePlayers.size + 1);
+        if (Array.isArray(msg.enemies)) {
+          for (const e of msg.enemies) this._emitEvent({ type: "boss_sync", ...e });
+        }
+        this._emit();
+      } else if (msg.type === "player_join" || msg.type === "player_state") {
+        this._upsertRemotePlayer(msg.player);
+        this._emit();
+      } else if (msg.type === "player_leave") {
+        this.remotePlayers.delete(msg.charKey);
+        this.onlineCount = Math.max(1, this.remotePlayers.size + 1);
+        this._emit();
+      } else if (msg.type === "chat" && msg.entry) {
+        this.messages = [...this.messages.slice(-29), msg.entry];
+        this._emit();
+      } else if (msg.type === "pvp_invite") {
+        this.pendingPvpInvite = msg;
+        this._emitEvent(msg);
+        this._emit();
+      } else if (msg.type === "pvp_start") {
+        this.pendingPvpInvite = null;
+        const myKey = this.getMyCharKey();
+        const opp = msg.p1?.charKey === myKey ? msg.p2 : msg.p1;
+        this.activePvpMatch = {
+          matchId: msg.matchId,
+          oppKey: opp?.charKey,
+          oppName: opp?.name || "\u0110\u1ED1i Th\u1EE7",
+          oppMaxHp: opp?.maxHp || 300,
+          oppHp: opp?.maxHp || 300
+        };
+        this._emitEvent({ ...msg, opp });
+        this._emit();
+      } else if (msg.type === "pvp_hit") {
+        if (this.activePvpMatch && msg.matchId === this.activePvpMatch.matchId) {
+          const myKey = this.getMyCharKey();
+          if (msg.targetKey !== myKey) {
+            this.activePvpMatch.oppHp = Math.max(
+              0,
+              msg.fromKey === myKey ? Math.min(this.activePvpMatch.oppHp, (msg.targetKey === msg.p1 ? msg.hp1 : msg.hp2) ?? this.activePvpMatch.oppHp - msg.damage) : this.activePvpMatch.oppHp
+            );
+          }
+        }
+        this._emitEvent(msg);
+      } else if (msg.type === "pvp_result") {
+        this.activePvpMatch = null;
+        this._emitEvent(msg);
+        this._emit();
+      } else if (msg.type === "boss_sync" || msg.type === "boss_killed" || msg.type === "skill_cast" || msg.type === "pvp_status" || msg.type === "pvp_error") {
+        this._emitEvent(msg);
+      }
+    }
+    _sendWs(payload) {
+      if (!this.isRealtimeConnected()) return false;
+      try {
+        this._ws.send(JSON.stringify(payload));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    _sendPresence(player2, sceneId, force = false) {
+      if (!this.isRealtimeConnected() || !player2) return;
+      const ch = this.account.getActiveCharacter();
+      const pInfo = player2.getPathInfo ? player2.getPathInfo() : null;
+      const px = Math.round(player2.x);
+      const py = Math.round(player2.y);
+      const anim = player2.animState || (player2.moving ? "run" : "idle");
+      const sig = `${sceneId}|${px}|${py}|${anim}|${Math.round(player2.hp)}`;
+      if (!force && sig === this._lastSentSig) return;
+      this._lastSentSig = sig;
+      this._sendWs({
+        type: "move",
+        name: ch?.name || player2.characterName || "C\u1ED5 S\u01B0",
+        scene: sceneId,
+        x: px,
+        y: py,
+        facing: Number((player2.facing ?? 0).toFixed(2)),
+        moving: Boolean(player2.moving),
+        animState: anim,
+        hp: Math.round(player2.hp),
+        maxHp: Math.round(player2.maxHp),
+        realm_level: player2.stageLevel ?? 1,
+        path_name: pInfo?.name ?? ch?.path_name ?? "Nguy\u1EC7t \u0110\u1EA1o",
+        path_color: pInfo?.color ?? ch?.path_color ?? "#5ef2d6",
+        appearance: normalizeAppearance(player2.appearance)
+      });
     }
     tick(dt, { player: player2, world: world2 }) {
+      this._lastPlayerRef = player2;
+      this._lastWorldRef = world2;
       for (const rp of this.remotePlayers.values()) {
         rp.animTime = (rp.animTime ?? 0) + dt;
         const dx = rp.targetX - rp.x;
         const dy = rp.targetY - rp.y;
         const dist = Math.hypot(dx, dy);
-        if (dist > 140) {
+        if (dist > 160) {
           rp.x = rp.targetX;
           rp.y = rp.targetY;
         } else if (dist > 0.8) {
-          rp.x += dx * Math.min(1, dt * 6.5);
-          rp.y += dy * Math.min(1, dt * 6.5);
+          rp.x += dx * Math.min(1, dt * 10);
+          rp.y += dy * Math.min(1, dt * 10);
           rp.facing = Math.atan2(dy, dx);
           rp.isWalking = true;
         } else {
@@ -21665,221 +22045,128 @@
         }
       }
       if (!world2 || !player2) return;
-      this._heartbeatTimer += dt;
-      this._pollTimer += dt;
-      if (this._heartbeatTimer >= 2.6) {
-        this._heartbeatTimer = 0;
-        this.pushPresence(player2, world2);
+      const targetRoom = world2.mode === "world" ? world2.currentMapId || "ta_gia_trai" : `inst_${world2.mode}`;
+      if (this.account.isLoggedIn() && getWorkerApiUrl()) {
+        if (targetRoom !== this.activeMapId && !this.activePvpMatch) {
+          this.switchMap(targetRoom, player2);
+        } else if (!this._ws && this.wsStatus === "offline" && !this._reconnectTimer) {
+          this.connect(targetRoom, player2);
+        }
       }
-      if (this._pollTimer >= 3.4) {
-        this._pollTimer = 0;
+      this._moveSendTimer += dt;
+      this._heartbeatTimer += dt;
+      this._rankPollTimer += dt;
+      if (this._moveSendTimer >= 0.1) {
+        this._moveSendTimer = 0;
+        if (player2.moving || this._heartbeatTimer >= 2.2) {
+          this._sendPresence(player2, this.activeMapId, this._heartbeatTimer >= 2.2);
+          if (this._heartbeatTimer >= 2.2) this._heartbeatTimer = 0;
+        }
+      }
+      if (this._rankPollTimer >= 18) {
+        this._rankPollTimer = 0;
         this.pollAll();
       }
     }
-    async pushPresence(player2, world2) {
-      if (this._busyPush || !this.account.isLoggedIn() || !this.account.isConfigured()) return;
-      const ch = this.account.getActiveCharacter();
-      if (!ch) return;
-      this._busyPush = true;
-      try {
-        await this.account.ensureFreshToken();
-        const uid = this.account.session.user.id;
-        const slotIdx = this.account.activeSlotIndex ?? 0;
-        const pInfo = player2.getPathInfo ? player2.getPathInfo() : player2.pathInfo;
-        const payload = {
-          char_key: `${uid}:${slotIdx}`,
-          user_id: uid,
-          slot_index: slotIdx,
-          name: ch.name,
-          appearance: normalizeAppearance(player2.appearance),
-          path_name: pInfo?.name ?? ch.path_name ?? "Nguy\u1EC7t \u0110\u1EA1o",
-          path_color: pInfo?.color ?? ch.path_color ?? "#5ef2d6",
-          realm_level: player2.stageLevel ?? ch.realm_level ?? 1,
-          cultivation_exp: player2.cultivationExp ?? ch.cultivation_exp ?? 0,
-          bosses_slain: player2.bossesSlain ?? ch.bosses_slain ?? 0,
-          equipped_summary: player2.getEquippedSummary(),
-          scene: world2.currentMapId || "ta_gia_trai",
-          x: Math.round(player2.x),
-          y: Math.round(player2.y),
-          facing: Number((player2.facing ?? 0).toFixed(2)),
-          moving: Boolean(player2.moving)
-        };
-        await fetchWithTimeout(
-          `${SUPABASE_URL}/rest/v1/online_characters?on_conflict=char_key`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${this.account.session.access_token}`,
-              Prefer: "resolution=merge-duplicates,return=minimal"
-            },
-            body: JSON.stringify(payload)
-          },
-          4500
-        );
-      } catch {
-      } finally {
-        this._busyPush = false;
+    sendSkillCast({ x, y, angle, projStyle, color, label }) {
+      this._sendWs({ type: "skill_cast", x, y, angle, projStyle, color, label });
+    }
+    sendEnemyHit(enemy, damage) {
+      if (!enemy || !this.isRealtimeConnected()) return;
+      const isBoss = enemy.tier === "B\xE1ch th\xFA v\u01B0\u01A1ng" || enemy.tier === "Thi\xEAn th\xFA v\u01B0\u01A1ng" || Boolean(enemy.isInstanceBoss);
+      const enemyKey = `${this.activeMapId}:${enemy.spawnerId || enemy.typeId}`;
+      this._sendWs({
+        type: "enemy_hit",
+        enemyKey,
+        typeId: enemy.typeId,
+        enemyName: enemy.name,
+        damage,
+        maxHp: enemy.maxHp,
+        x: enemy.x,
+        y: enemy.y,
+        isBoss
+      });
+    }
+    challengePlayer(targetKey) {
+      if (!this.isRealtimeConnected()) {
+        throw new Error("Ch\u01B0a k\u1EBFt n\u1ED1i ph\xF2ng ch\u01A1i Cloudflare Workers.");
       }
+      this._sendWs({ type: "pvp_challenge", targetKey });
+    }
+    respondPvpInvite(accept) {
+      const inv = this.pendingPvpInvite;
+      if (!inv) return;
+      this.pendingPvpInvite = null;
+      this._sendWs({
+        type: accept ? "pvp_accept" : "pvp_decline",
+        fromKey: inv.fromKey
+      });
+      this._emit();
+    }
+    sendPvpHit(damage) {
+      if (!this.activePvpMatch) return;
+      this._sendWs({
+        type: "pvp_hit",
+        matchId: this.activePvpMatch.matchId,
+        damage
+      });
     }
     async pollAll() {
-      if (this._busyPoll || !this.account.isLoggedIn() || !this.account.isConfigured()) return;
-      this._busyPoll = true;
-      const authToken = this.account.session?.access_token || SUPABASE_KEY;
-      const headers = {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${authToken}`
-      };
+      const base = getWorkerApiUrl();
+      if (!base) return;
       try {
-        const activeSinceIso = new Date(Date.now() - 120 * 1e3).toISOString();
-        const [activeRes, rankRes, chatRes] = await Promise.all([
-          fetchWithTimeout(
-            `${SUPABASE_URL}/rest/v1/online_characters?updated_at=gte.${encodeURIComponent(activeSinceIso)}&select=*&limit=32`,
-            { headers },
-            4500
-          ),
-          fetchWithTimeout(
-            `${SUPABASE_URL}/rest/v1/online_characters?order=cultivation_exp.desc,bosses_slain.desc&limit=12&select=*`,
-            { headers },
-            4500
-          ),
-          fetchWithTimeout(
-            `${SUPABASE_URL}/rest/v1/world_chat?order=created_at.desc&limit=24&select=*`,
-            { headers },
-            4500
-          )
+        const [rankRes, chatRes] = await Promise.all([
+          fetchWithTimeout(`${base}/api/leaderboard`, {}, 4500),
+          fetchWithTimeout(`${base}/api/chat`, {}, 4500)
         ]);
-        const myKey = this.getMyCharKey();
-        if (activeRes.ok) {
-          const rows = await activeRes.json();
-          const seenKeys = /* @__PURE__ */ new Set();
-          this.onlineCount = Math.max(1, Array.isArray(rows) ? rows.length : 1);
-          for (const r of rows ?? []) {
-            if (r.char_key === myKey) continue;
-            seenKeys.add(r.char_key);
-            const existing = this.remotePlayers.get(r.char_key);
-            if (existing) {
-              existing.name = r.name;
-              existing.appearance = normalizeAppearance(r.appearance);
-              existing.path_name = r.path_name;
-              existing.path_color = r.path_color;
-              existing.realm_level = r.realm_level;
-              existing.cultivation_exp = r.cultivation_exp;
-              existing.bosses_slain = r.bosses_slain;
-              existing.scene = r.scene;
-              existing.equipped_summary = Array.isArray(r.equipped_summary) ? r.equipped_summary : [];
-              existing.targetX = Number(r.x ?? 640);
-              existing.targetY = Number(r.y ?? 450);
-              existing.moving = Boolean(r.moving);
-            } else {
-              this.remotePlayers.set(r.char_key, {
-                char_key: r.char_key,
-                name: r.name,
-                appearance: normalizeAppearance(r.appearance),
-                path_name: r.path_name || "Nguy\u1EC7t \u0110\u1EA1o",
-                path_color: r.path_color || "#5ef2d6",
-                realm_level: r.realm_level ?? 1,
-                cultivation_exp: r.cultivation_exp ?? 0,
-                bosses_slain: r.bosses_slain ?? 0,
-                scene: r.scene || "ta_gia_trai",
-                equipped_summary: Array.isArray(r.equipped_summary) ? r.equipped_summary : [],
-                x: Number(r.x ?? 640),
-                y: Number(r.y ?? 450),
-                targetX: Number(r.x ?? 640),
-                targetY: Number(r.y ?? 450),
-                facing: Number(r.facing ?? 0),
-                moving: Boolean(r.moving),
-                isWalking: Boolean(r.moving),
-                animTime: Math.random() * 2
-              });
-            }
-          }
-          for (const key of this.remotePlayers.keys()) {
-            if (!seenKeys.has(key)) this.remotePlayers.delete(key);
-          }
-        }
         if (rankRes.ok) {
-          const rankRows = await rankRes.json();
-          if (Array.isArray(rankRows)) {
-            this.leaderboard = rankRows;
-          }
+          const d = await rankRes.json();
+          if (Array.isArray(d?.leaderboard)) this.leaderboard = d.leaderboard;
         }
-        if (chatRes.ok) {
-          const chatRows = await chatRes.json();
-          if (Array.isArray(chatRows)) {
-            this.messages = chatRows.slice().reverse();
-          }
+        if (chatRes.ok && (!this.isRealtimeConnected() || this.messages.length === 0)) {
+          const c = await chatRes.json();
+          if (Array.isArray(c?.messages)) this.messages = c.messages;
         }
         this._emit();
       } catch {
-      } finally {
-        this._busyPoll = false;
       }
     }
     async sendChat(rawMessage) {
       if (!this.account.isLoggedIn()) {
         throw new Error("H\xE3y \u0111\u0103ng nh\u1EADp t\xE0i kho\u1EA3n Online \u0111\u1EC3 chat K\xEAnh Th\u1EBF Gi\u1EDBi!");
       }
-      const ch = this.account.getActiveCharacter();
       const clean = String(rawMessage ?? "").trim().slice(0, 140);
       if (!clean) return;
-      await this.account.ensureFreshToken();
+      this._sendWs({ type: "chat", kind: "chat", message: clean });
+      const base = getWorkerApiUrl();
+      if (!base) return;
+      const ch = this.account.getActiveCharacter();
       const res = await fetchWithTimeout(
-        `${SUPABASE_URL}/rest/v1/world_chat`,
+        `${base}/api/chat`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${this.account.session.access_token}`,
-            Prefer: "return=minimal"
+            Authorization: `Bearer ${this.account.session.access_token}`
           },
           body: JSON.stringify({
-            user_id: this.account.session.user.id,
             sender_name: ch?.name ?? this.account.profile.dao_hieu ?? "C\u1ED5 S\u01B0",
             path_name: ch?.path_name ?? "T\xE1n Tu",
-            path_color: ch?.path_color ?? "#4de6b0",
+            path_color: ch?.path_color ?? "#5ef2d6",
             kind: "chat",
             message: clean
           })
         },
         5e3
       );
-      if (!res.ok) {
+      if (!res.ok && !this.isRealtimeConnected()) {
         throw new Error(`Kh\xF4ng g\u1EEDi \u0111\u01B0\u1EE3c tin nh\u1EAFn (${res.status}).`);
       }
-      await this.pollAll();
     }
     async broadcastFusion(charName, pathInfo, createdGu, isMutation) {
       if (!this.account.isLoggedIn()) return;
-      try {
-        await this.account.ensureFreshToken();
-        const msg = isMutation ? `luy\u1EC7n ra D\u1ECA C\u1ED4 [${createdGu.name}] ch\u1EA5n \u0111\u1ED9ng V\u1EA1n C\u1ED5 Th\xE0nh!` : `dung h\u1EE3p \u0110\u1EA1i Th\xE0nh [${createdGu.name}] (${createdGu.element})!`;
-        await fetchWithTimeout(
-          `${SUPABASE_URL}/rest/v1/world_chat`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${this.account.session.access_token}`,
-              Prefer: "return=minimal"
-            },
-            body: JSON.stringify({
-              user_id: this.account.session.user.id,
-              sender_name: charName || "C\u1ED5 S\u01B0",
-              path_name: pathInfo?.name ?? "T\xE1n Tu",
-              path_color: pathInfo?.color ?? "#ffd86e",
-              kind: "fusion",
-              message: msg.slice(0, 140)
-            })
-          },
-          4500
-        );
-        this.pollAll();
-      } catch {
-      }
+      const msg = isMutation ? `luy\u1EC7n ra D\u1ECA C\u1ED4 [${createdGu.name}] ch\u1EA5n \u0111\u1ED9ng V\u1EA1n C\u1ED5 Th\xE0nh!` : `dung h\u1EE3p \u0110\u1EA1i Th\xE0nh [${createdGu.name}] (${createdGu.element})!`;
+      this._sendWs({ type: "chat", kind: "fusion", message: msg.slice(0, 140) });
     }
   };
 
@@ -22443,7 +22730,8 @@
       onRespawn,
       onPickTargetGu,
       onMinimapClick,
-      onSendChat
+      onSendChat,
+      onRespondPvp
     }) {
       this.hudRoot = hudRoot;
       this.worldToClient = worldToClient;
@@ -22466,6 +22754,7 @@
       this.onPickTargetGu = onPickTargetGu;
       this.onMinimapClick = onMinimapClick;
       this.onSendChat = onSendChat;
+      this.onRespondPvp = onRespondPvp;
       this.questTab = "main";
       try {
         this.questCollapsed = localStorage.getItem("ctl_quest_collapsed") === "1";
@@ -22566,6 +22855,14 @@
       <div id="hud-notice-banner" class="ctl-parch-notice" role="status">
         <span id="hud-notice-text" class="ctl-parch-notice-txt"></span>
         <button type="button" id="hud-notice-close" class="ctl-parch-notice-close" title="\u0110\xF3ng th\xF4ng b\xE1o">\xD7</button>
+      </div>
+
+      <div id="hud-pvp-invite-box" class="ctl-pvp-invite-box" style="display:none">
+        <div id="hud-pvp-invite-text" class="ctl-pvp-invite-txt"></div>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button type="button" id="hud-pvp-accept" class="ctl-btn-crimson" style="padding:3px 10px;font-size:10px">Nh\u1EADn Chi\u1EBFn</button>
+          <button type="button" id="hud-pvp-decline" class="ctl-btn-gold" style="padding:3px 10px;font-size:10px">T\u1EEB Ch\u1ED1i</button>
+        </div>
       </div>
 
       <!-- G\xD3C TR\xCAN-TR\xC1I: AVATAR TR\xD2N VI\u1EC0N \u0110\u1ED2NG \xB7 M\xC1U / CH\xC2N NGUY\xCAN \xB7 CU\u1ED8N GI\u1EA4Y NHI\u1EC6M V\u1EE4 -->
@@ -22980,6 +23277,8 @@
       this.starterGuModal = this.hudRoot.querySelector("#hud-starter-gu-modal");
       this.starterGuGrid = this.hudRoot.querySelector("#hud-starter-gu-grid");
       this.starterAptEl = this.hudRoot.querySelector("#hud-starter-apt");
+      this.pvpInviteBox = this.hudRoot.querySelector("#hud-pvp-invite-box");
+      this.pvpInviteText = this.hudRoot.querySelector("#hud-pvp-invite-text");
       this.ritualPanel = this.hudRoot.querySelector("#hud-ritual-panel");
       this.ritualStepVal = this.hudRoot.querySelector("#hud-ritual-step-val");
       this.ritualBar = this.hudRoot.querySelector("#hud-ritual-bar");
@@ -23255,6 +23554,14 @@
       });
       this.exitInstBtn?.addEventListener("click", () => this.onExitInstance?.());
       this.hudRoot.querySelector("#hud-pvp-btn")?.addEventListener("click", () => this.onTogglePvp?.());
+      this.hudRoot.querySelector("#hud-pvp-accept")?.addEventListener("click", () => {
+        if (this.pvpInviteBox) this.pvpInviteBox.style.display = "none";
+        this.onRespondPvp?.(true);
+      });
+      this.hudRoot.querySelector("#hud-pvp-decline")?.addEventListener("click", () => {
+        if (this.pvpInviteBox) this.pvpInviteBox.style.display = "none";
+        this.onRespondPvp?.(false);
+      });
       this.chatMinBtn?.addEventListener("click", () => {
         this.setChatCollapsed(!this.chatCollapsed);
       });
@@ -23609,6 +23916,17 @@
       this.chatInput?.focus();
     }
     syncOnlineFeed(onlineHub2) {
+      if (this.pvpInviteBox) {
+        const inv = onlineHub2?.pendingPvpInvite;
+        if (inv) {
+          this.pvpInviteBox.style.display = "block";
+          if (this.pvpInviteText) {
+            this.pvpInviteText.textContent = `\u2694 ${inv.fromName} (${inv.fromPath || "C\u1ED5 S\u01B0"}) m\u1EDDi t\u1EF7 th\xED L\xF4i \u0110\xE0i!`;
+          }
+        } else {
+          this.pvpInviteBox.style.display = "none";
+        }
+      }
       if (!onlineHub2?.messages || this.chatMuted) return;
       this._renderChat(onlineHub2.messages);
     }
@@ -24011,9 +24329,11 @@
       }
       const camX = (world2.camera?.x ?? 0) * sx;
       const camY = (world2.camera?.y ?? 0) * sy;
+      const vw = window.__ctlRenderer?.width ?? GAME_WIDTH;
+      const vh = window.__ctlRenderer?.height ?? GAME_HEIGHT;
       ctx.strokeStyle = "rgba(255, 248, 224, 0.5)";
       ctx.lineWidth = 1;
-      ctx.strokeRect(Math.round(camX), Math.round(camY), Math.round(GAME_WIDTH * sx), Math.round(GAME_HEIGHT * sy));
+      ctx.strokeRect(Math.round(camX), Math.round(camY), Math.round(vw * sx), Math.round(vh * sy));
       const px = Math.round(player2.x * sx);
       const py = Math.round(player2.y * sy);
       const fx = Math.round(Math.cos(player2.facing ?? 0) * 3);
@@ -24835,11 +25155,26 @@
           <button type="button" class="ctl-btn-jade" data-start-arena="${c.id}">L\xEAn \u0110\xE0i T\u1EF7 Th\xED</button>
         </div>`
       ).join("");
+      const onlineList = [...this.onlineHub?.remotePlayers?.values?.() ?? []];
+      const onlineRows = onlineList.length > 0 ? onlineList.map(
+        (rp) => `
+          <div class="ctl-box" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <div class="ctl-box-title">${rp.name} <span style="color:${rp.path_color || "#5ef2d6"};font-size:11px">[${rp.path_name || "T\xE1n Tu"} \xB7 Chuy\u1EC3n ${rp.realm_level ?? 1}]</span></div>
+              <div class="ctl-sub-txt">\u0110ang \u1EDF: ${WORLD_MAPS[rp.scene]?.name || rp.scene} \xB7 HP ${rp.hp ?? 100}/${rp.maxHp ?? 100}</div>
+            </div>
+            <button type="button" class="ctl-btn-crimson" data-pvp-challenge="${rp.char_key}">Th\xE1ch \u0110\u1EA5u PvP</button>
+          </div>`
+      ).join("") : `<div class="ctl-sub-txt" style="margin-bottom:8px;opacity:0.8">${this.onlineHub?.isRealtimeConnected?.() ? "Hi\u1EC7n ch\u01B0a c\xF3 ng\u01B0\u1EDDi ch\u01A1i n\xE0o kh\xE1c c\xF9ng khu v\u1EF1c \u0111\u1EC3 th\xE1ch \u0111\u1EA5u." : "Ch\u01B0a k\u1EBFt n\u1ED1i ph\xF2ng ch\u01A1i Cloudflare Workers (m\u1EDF C\xE0i \u0110\u1EB7t \u0111\u1EC3 nh\u1EADp link Worker v\xE0 \u0111\u0103ng nh\u1EADp)."}</div>`;
       return `
-      <div class="ctl-sub-txt" style="margin-bottom:8px">
-        Ch\u1ECDn \u0111\u1ED1i th\u1EE7 \u0111\u1EC3 m\u1EDF tr\u1EADn sinh t\u1EED t\u1EF7 th\xED ngay tr\xEAn \u0111\xE1 xanh B\xE1t Qu\xE1i C\u1ED5 Nguy\u1EC7t L\xF4i \u0110\xE0i (4 tr\u1EE5 h\u1ECFa th\xFA b\xF9ng ch\xE1y):
+      <div class="ctl-box" style="margin-bottom:8px">
+        <div class="ctl-box-title">\u2694 Th\xE1ch \u0110\u1EA5u Ng\u01B0\u1EDDi Ch\u01A1i Online (PvP Th\u1EDDi Gian Th\u1EF1c)</div>
+        <div style="margin-top:6px">${onlineRows}</div>
       </div>
-      <div class="ctl-scroll-list" style="max-height:310px">${rows}</div>
+      <div class="ctl-sub-txt" style="margin-bottom:8px">
+        Ho\u1EB7c ch\u1ECDn \u0111\u1ED1i th\u1EE7 NPC Gia T\u1ED9c \u0111\u1EC3 m\u1EDF tr\u1EADn t\u1EF7 th\xED ngay tr\xEAn \u0111\xE1 xanh B\xE1t Qu\xE1i C\u1ED5 Nguy\u1EC7t L\xF4i \u0110\xE0i:
+      </div>
+      <div class="ctl-scroll-list" style="max-height:245px">${rows}</div>
     `;
     }
     _buildSettingsBody() {
@@ -24855,8 +25190,19 @@
       };
       const joyPct = Math.round((layout.joystick?.scale ?? 1) * 100);
       const skillPct = Math.round((layout.skills?.scale ?? 1) * 100);
+      const curWorkerUrl = getWorkerApiUrl();
+      const wsBadge = this.onlineHub?.isRealtimeConnected?.() ? `<span style="color:#8de84a">\u25CF \u0110\xE3 k\u1EBFt n\u1ED1i ph\xF2ng ch\u01A1i (${this.onlineHub.onlineCount} ng\u01B0\u1EDDi)</span>` : curWorkerUrl ? `<span style="color:#f0a848">\u25CB Ch\u01B0a v\xE0o ph\xF2ng / Offline</span>` : `<span style="color:#9ba3b0">\u25CB Ch\u01B0a c\u1EA5u h\xECnh Worker URL (Ch\u1EBF \u0111\u1ED9 Offline)</span>`;
       return `
       <div class="ctl-box">
+        <div class="ctl-box-title">M\xE1y Ch\u1EE7 Online Cloudflare Workers ${wsBadge}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+          <input id="inp-worker-url" type="url" placeholder="https://cotienlo-online.ten-ban.workers.dev" value="${curWorkerUrl}" style="flex:1;min-width:210px" />
+          <button type="button" id="btn-save-worker-url" class="ctl-btn-jade">L\u01B0u & K\u1EBFt N\u1ED1i</button>
+          <button type="button" id="btn-test-worker-url" class="ctl-btn-gold">Ki\u1EC3m Tra</button>
+        </div>
+      </div>
+
+      <div class="ctl-box" style="margin-top:8px">
         <div class="ctl-box-title">T\xF9y Ch\u1ECDn & T\xE0i Kho\u1EA3n</div>
         <div class="ctl-btn-row" style="margin-top:8px;flex-wrap:wrap">
           <button type="button" id="btn-toggle-sfx" class="ctl-parch-btn">${isMuted ? "\u0110ang T\u1EAFt \xC2m" : "\u0110ang B\u1EADt \xC2m"}</button>
@@ -25533,6 +25879,49 @@
           this.world.startShadowArena(opp);
         });
       });
+      this.root.querySelectorAll("[data-pvp-challenge]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          try {
+            this.onlineHub?.challengePlayer?.(btn.dataset.pvpChallenge);
+            this.close();
+          } catch (err) {
+            this._flash(err?.message || "Kh\xF4ng g\u1EEDi \u0111\u01B0\u1EE3c l\u1EDDi th\xE1ch \u0111\u1EA5u.", "fail");
+          }
+        });
+      });
+      this.root.querySelector("#btn-save-worker-url")?.addEventListener("click", () => {
+        const val = this.root.querySelector("#inp-worker-url")?.value ?? "";
+        const saved = setWorkerApiUrl(val);
+        if (saved && this.account?.isLoggedIn?.()) {
+          this.onlineHub?.connect?.(this.world?.currentMapId || "ta_gia_trai", this.player);
+          this._flash(`\u0110\xE3 l\u01B0u m\xE1y ch\u1EE7 ${saved} v\xE0 k\u1EBFt n\u1ED1i ph\xF2ng ch\u01A1i!`);
+        } else if (saved) {
+          this._flash(`\u0110\xE3 l\u01B0u ${saved}. H\xE3y \u0111\u0103ng nh\u1EADp T\xE0i Kho\u1EA3n \u0110\xE1m M\xE2y \u0111\u1EC3 ch\u01A1i Online!`);
+        } else {
+          this.onlineHub?.disconnect?.();
+          this._flash("\u0110\xE3 chuy\u1EC3n sang ch\u1EBF \u0111\u1ED9 Offline (\u0111\xE3 x\xF3a Worker URL).");
+        }
+        this.render();
+      });
+      this.root.querySelector("#btn-test-worker-url")?.addEventListener("click", async () => {
+        const raw = this.root.querySelector("#inp-worker-url")?.value ?? "";
+        const saved = setWorkerApiUrl(raw);
+        if (!saved) {
+          this._flash("Vui l\xF2ng nh\u1EADp \u0111\u01B0\u1EDDng d\u1EABn Cloudflare Worker tr\u01B0\u1EDBc.", "fail");
+          return;
+        }
+        try {
+          const res = await fetch(`${saved}/api/health`);
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            this._flash(`K\u1EBFt n\u1ED1i th\xE0nh c\xF4ng! DB=${data.hasDB ? "OK" : "Ch\u01B0a g\u1EAFn"}, DO=${data.hasDurableObjects ? "OK" : "Thi\u1EBFu"}`);
+          } else {
+            this._flash(`M\xE1y ch\u1EE7 tr\u1EA3 v\u1EC1 l\u1ED7i (${res.status})`, "fail");
+          }
+        } catch (err) {
+          this._flash(`Kh\xF4ng k\u1EBFt n\u1ED1i \u0111\u01B0\u1EE3c: ${err?.message || "M\u1EA1ng l\u1ED7i"}`, "fail");
+        }
+      });
     }
   };
 
@@ -25732,15 +26121,19 @@
               <span>M\u1EADt kh\u1EA9u *</span>
               <input id="gate-password" type="password" autocomplete="current-password" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022" required />
             </label>
+            <label class="acc-field">
+              <span>Server Cloudflare Workers (\u0111\u1EC3 tr\u1ED1ng n\u1EBFu ch\u01A1i Offline)</span>
+              <input id="gate-worker-url" type="url" placeholder="https://cotienlo-online.ten-ban.workers.dev" value="${getWorkerApiUrl()}" />
+            </label>
 
             ${this.authMessage ? `<div class="fusion-result ${this.authError ? "is-fail" : "is-success"}">${this.authMessage}</div>` : ""}
 
             <div class="gate-auth-actions">
-              <button type="submit" class="ctl-btn-jade" ${this.authBusy ? "disabled" : ""}>
+              <button type="submit" class="ctl-btn-crimson" ${this.authBusy ? "disabled" : ""}>
                 ${this.authBusy ? "\u0110ang k\u1EBFt n\u1ED1i..." : isReg ? "\u0110\u0103ng K\xFD & B\u01B0\u1EDBc V\xE0o Nam C\u01B0\u01A1ng" : "V\xE0o Giang H\u1ED3"}
               </button>
-              <button type="button" id="gate-guest-btn" class="ctl-btn-gold" ${this.authBusy ? "disabled" : ""}>
-                Quay L\u1EA1i Ch\u01A1i Offline Tr\xEAn M\xE1y
+              <button type="button" id="gate-guest-btn" class="ctl-btn-jade" ${this.authBusy ? "disabled" : ""}>
+                Ch\u01A1i Offline Tr\xEAn M\xE1y
               </button>
             </div>
           </form>
@@ -25770,6 +26163,8 @@
         this.authMessage = "";
         this.authError = false;
         const password = this.root.querySelector("#gate-password")?.value ?? "";
+        const workerInput = this.root.querySelector("#gate-worker-url")?.value ?? "";
+        setWorkerApiUrl(workerInput);
         try {
           if (this.authTab === "register") {
             const username = this.root.querySelector("#gate-username")?.value ?? "";
@@ -26386,6 +26781,7 @@
   var accountModalRoot = document.getElementById("account-modal-root");
   var overlayRoot = document.getElementById("overlay-screen");
   var renderer = new PixelRenderer(canvas);
+  window.__ctlRenderer = renderer;
   var assets = new AssetLoader();
   var sfx = new SoundFX();
   var account = new AccountManager();
@@ -26615,6 +27011,9 @@
       },
       onSendChat: async (msg) => {
         await onlineHub.sendChat(msg);
+      },
+      onRespondPvp: (accept) => {
+        onlineHub.respondPvpInvite(accept);
       }
     });
     accountModal = new AccountModal({
@@ -26646,6 +27045,9 @@
     onlineHub.onChange(() => {
       hud?.syncOnlineFeed(onlineHub);
     });
+    if (account.isLoggedIn()) {
+      onlineHub.connect(player.currentMapId || "ta_gia_trai", player);
+    }
     input = new InputManager({
       joystick: hud.joystick,
       skillPad: hud.skillPad,

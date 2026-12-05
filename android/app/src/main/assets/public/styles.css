@@ -4090,3 +4090,441 @@ body.is-mobile-portrait .ctl-km-btn {
   width: 29px;
   height: 29px;
 }
+
+/* ============================================================================
+   ĐẠI TU TOÀN BỘ UI THEO BỘ DARK IRON / CRIMSON / OLIVE / BRONZE (ẢNH MẪU)
+   ============================================================================ */
+:root {
+  --di-bg-dark: #0c0d10;
+  --di-bg-panel: #16181d;
+  --di-bg-panel-hi: #21242b;
+  --di-iron-border: #4d5461;
+  --di-iron-bright: #98a2b3;
+  --di-bronze: #8c663b;
+  --di-bronze-bright: #cfa05e;
+  --di-crimson-hi: #c41d1d;
+  --di-crimson-mid: #8f1010;
+  --di-crimson-lo: #540808;
+  --di-olive-hi: #8ea317;
+  --di-olive-mid: #61700d;
+  --di-olive-lo: #3b4506;
+  --di-cobalt-hi: #2660db;
+  --di-cobalt-lo: #122d73;
+  --di-amber-glow: #e66a22;
+}
+
+/* 1. Thanh HP Đỏ Rực / Chân Nguyên Lam Cobalt / Thể Lực Đồng & Khung Avatar Tròn Đồng Cổ */
+.ctl-avatar-ring {
+  border-radius: 50% !important;
+  border: 2.5px solid var(--di-bronze-bright) !important;
+  background: radial-gradient(circle at 38% 30%, #1d2c36 0%, #0d1218 68%, #06080b 100%) !important;
+  box-shadow:
+    inset 0 0 0 2px #3b2a19,
+    0 0 0 2px #050608,
+    0 4px 10px rgba(0, 0, 0, 0.85) !important;
+}
+
+.ctl-bars-col {
+  background: linear-gradient(180deg, rgba(28, 30, 36, 0.96), rgba(14, 15, 19, 0.98)) !important;
+  border: 2px solid var(--di-bronze) !important;
+  border-radius: 4px !important;
+  box-shadow:
+    inset 0 0 0 1px #3b404c,
+    0 0 0 1.5px #050608,
+    0 4px 10px rgba(0, 0, 0, 0.78) !important;
+}
+
+.ctl-name-banner {
+  color: #f3f0e6 !important;
+}
+.ctl-realm-tag {
+  color: #e6b35c !important;
+}
+
+.ctl-bar-track {
+  background: #07080b !important;
+  border: 1.5px solid #454b57 !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.92) !important;
+}
+.ctl-bar-hp .ctl-bar-fill {
+  background: linear-gradient(180deg, #e02828 0%, #a81010 55%, #6e0808 100%) !important;
+}
+.ctl-bar-mp .ctl-bar-fill {
+  background: linear-gradient(180deg, var(--di-cobalt-hi) 0%, #1945a8 58%, var(--di-cobalt-lo) 100%) !important;
+}
+.ctl-bar-sta .ctl-bar-fill {
+  background: linear-gradient(180deg, #d69c3e 0%, #8f6321 100%) !important;
+}
+
+/* 2. Sổ Nhiệm Vụ & Khung Bảng Dark Slate / Bronze Frame (Xóa Giấy Da Vàng Cũ) */
+.ctl-quest-parchment {
+  background: linear-gradient(180deg, rgba(24, 26, 31, 0.96), rgba(13, 14, 18, 0.98)) !important;
+  color: #e8e6df !important;
+  border: 2px solid var(--di-bronze) !important;
+  border-radius: 4px !important;
+  box-shadow:
+    inset 0 0 0 1px #3a3f4a,
+    0 0 0 2px #050608,
+    0 6px 14px rgba(0, 0, 0, 0.8) !important;
+}
+.ctl-quest-ribbon {
+  background: linear-gradient(90deg, #2b1d12, var(--di-crimson-mid), #2b1d12) !important;
+  border-bottom: 1px solid var(--di-bronze) !important;
+}
+.ctl-stud {
+  background: radial-gradient(circle, var(--di-bronze-bright), #4a3520) !important;
+  border-color: #120d08 !important;
+}
+.ctl-quest-tabs {
+  background: #101216 !important;
+  border-bottom: 1.5px solid #353942 !important;
+}
+.ctl-qtab {
+  background: linear-gradient(180deg, #262930, #16181c) !important;
+  border: 1.5px solid #484f5c !important;
+  color: #b8bec9 !important;
+  border-radius: 3px !important;
+}
+.ctl-qtab.is-active {
+  background: linear-gradient(180deg, var(--di-crimson-hi), var(--di-crimson-lo)) !important;
+  border-color: var(--di-bronze-bright) !important;
+  color: #fff6e8 !important;
+}
+.ctl-qhide-btn,
+.ctl-quest-restore-pill {
+  background: linear-gradient(180deg, #2c2f38, #181a1f) !important;
+  border: 1.5px solid var(--di-bronze) !important;
+  color: #e3c898 !important;
+}
+.ctl-quest-hint {
+  color: #9ba2b0 !important;
+  border-bottom-color: rgba(140, 102, 59, 0.25) !important;
+}
+.ctl-quest-story-btn {
+  color: #e6a84c !important;
+}
+.ctl-quest-item {
+  background: linear-gradient(180deg, rgba(33, 36, 44, 0.92), rgba(20, 22, 27, 0.96)) !important;
+  border: 1.5px solid #3c424f !important;
+  color: #e9e7e1 !important;
+}
+.ctl-quest-item:hover,
+.ctl-quest-item.is-armed {
+  border-color: var(--di-amber-glow) !important;
+  background: linear-gradient(180deg, rgba(64, 30, 20, 0.9), rgba(28, 16, 12, 0.96)) !important;
+}
+.ctl-qi-title {
+  color: #f3e4c5 !important;
+}
+.ctl-qi-obj {
+  color: #cbd2de !important;
+}
+.ctl-qi-loc {
+  color: #d99f4c !important;
+}
+.ctl-qi-badge {
+  background: linear-gradient(180deg, var(--di-olive-hi), var(--di-olive-lo)) !important;
+  color: #f7fce0 !important;
+  border: 1px solid #2b3306 !important;
+}
+
+/* 3. Hàng Huy Hiệu Tròn, Minimap Cầu Đen Viền Thép Bạc & Thanh Mục Tiêu Đỏ */
+.ctl-round-btn {
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 28%, #222833 0%, #0d1016 74%, #06070a 100%) !important;
+  border: 2px solid var(--di-bronze) !important;
+  box-shadow: inset 0 0 0 1px #4c5361, 0 0 0 1.5px #050608 !important;
+}
+.ctl-round-btn:hover {
+  border-color: var(--di-amber-glow) !important;
+  box-shadow: 0 0 10px rgba(230, 106, 34, 0.55) !important;
+}
+.ctl-round-btn em {
+  color: #e6d5b8 !important;
+}
+
+.ctl-minimap-box {
+  background: linear-gradient(180deg, rgba(24, 26, 31, 0.95), rgba(12, 13, 17, 0.98)) !important;
+  border: 2px solid var(--di-bronze) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 1px #3a404d, 0 0 0 1.5px #050608 !important;
+}
+.ctl-minimap-circle-frame {
+  border-radius: 50% !important;
+  border: 3px solid var(--di-iron-bright) !important;
+  background: #070a0f !important;
+  box-shadow: inset 0 0 0 2px #262b36, 0 0 0 2px #050608 !important;
+}
+.ctl-minimap-head,
+.ctl-weather-sub,
+.ctl-coord-tag {
+  color: #e5d2b0 !important;
+}
+
+.ctl-target-bar {
+  background: linear-gradient(180deg, #1b1d23, #0e0f13) !important;
+  border: 2px solid var(--di-bronze) !important;
+  box-shadow: inset 0 0 0 1px #3c424f, 0 4px 12px rgba(0, 0, 0, 0.85) !important;
+}
+.ctl-target-badge {
+  background: linear-gradient(180deg, var(--di-crimson-hi), var(--di-crimson-lo)) !important;
+  border: 1px solid var(--di-bronze-bright) !important;
+}
+.ctl-target-fill {
+  background: linear-gradient(90deg, #e02828, #8c0c0c) !important;
+}
+
+/* 4. Cụm Chiêu Tròn Viền Thép Bạc / Đồng / Đỏ Cam Rực & Quả Cầu Đen */
+.ctl-pixel-mainbar {
+  background: linear-gradient(180deg, rgba(26, 28, 34, 0.96), rgba(12, 13, 17, 0.98)) !important;
+  border: 2px solid var(--di-iron-bright) !important;
+  box-shadow:
+    inset 0 0 0 1.5px var(--di-bronze),
+    0 0 0 2px #050608,
+    0 6px 18px rgba(0, 0, 0, 0.88) !important;
+}
+.ctl-basic-circle {
+  background: radial-gradient(circle at 38% 30%, #2c1215 0%, #14080a 72%, #080405 100%) !important;
+  border: 2.5px solid var(--di-amber-glow) !important;
+  color: #ffebd1 !important;
+  box-shadow: inset 0 0 0 1.5px #782012, 0 0 12px rgba(230, 106, 34, 0.45), 0 0 0 1.5px #050608 !important;
+}
+.ctl-vital-orb {
+  background: radial-gradient(circle at 38% 30%, #1d2c36 0%, #0d1218 70%, #05070a 100%) !important;
+  border: 2.5px solid var(--di-bronze-bright) !important;
+  box-shadow: inset 0 0 0 1.5px #4d3720, 0 0 0 1.5px #050608 !important;
+}
+.arch-gu-slot {
+  background: radial-gradient(circle at 38% 30%, #1b242e 0%, #0c0f14 72%, #05070a 100%) !important;
+  border: 2px solid var(--di-iron-bright) !important;
+  box-shadow: inset 0 0 0 1.5px #2e3440, 0 0 0 1.5px #050608 !important;
+}
+.ctl-km-btn {
+  background: radial-gradient(circle at 38% 30%, #261614 0%, #100908 72%, #060404 100%) !important;
+  border: 2.5px solid var(--di-amber-glow) !important;
+  box-shadow: inset 0 0 0 1.5px #6b2d14, 0 0 10px rgba(230, 106, 34, 0.35), 0 0 0 1.5px #050608 !important;
+}
+.arch-key {
+  background: #14161b !important;
+  border: 1px solid var(--di-bronze) !important;
+  color: #f0dcb8 !important;
+}
+.ctl-auto-btn,
+.ctl-absorb-pill,
+.ctl-dash-pill,
+.ctl-context-pill,
+.ctl-item-sq {
+  background: linear-gradient(180deg, #272a32, #14161b) !important;
+  border: 1.5px solid #59606e !important;
+  color: #e6dfd1 !important;
+}
+.ctl-auto-btn.is-active,
+.ctl-context-pill.is-active {
+  background: linear-gradient(180deg, var(--di-olive-hi), var(--di-olive-lo)) !important;
+  border-color: #c5de4b !important;
+  color: #faffeb !important;
+  box-shadow: 0 0 10px rgba(142, 163, 23, 0.45) !important;
+}
+
+/* 5. Nút Vuông Góc Dưới Phải, Chat & Thông Báo */
+.ctl-util-btn {
+  background: linear-gradient(180deg, #2b2f38, #15171c) !important;
+  border: 2px solid var(--di-bronze) !important;
+  border-radius: 5px !important;
+  color: #e6cfa6 !important;
+  box-shadow: inset 0 0 0 1px #444a57, 0 0 0 1.5px #050608, 0 3px 8px rgba(0, 0, 0, 0.78) !important;
+}
+.ctl-util-btn:hover {
+  border-color: var(--di-amber-glow) !important;
+  background: linear-gradient(180deg, #422618, #21120c) !important;
+  color: #ffe8c2 !important;
+}
+.ctl-util-btn .ctl-svg-wrap,
+.ctl-util-btn em {
+  color: #e6cfa6 !important;
+}
+
+.ctl-chat-box {
+  background: linear-gradient(180deg, rgba(22, 24, 29, 0.96), rgba(12, 13, 17, 0.98)) !important;
+  border: 2px solid var(--di-bronze) !important;
+  border-radius: 5px !important;
+  box-shadow: inset 0 0 0 1px #383d47, 0 0 0 1.5px #050608 !important;
+}
+.ctl-chat-top {
+  background: linear-gradient(90deg, #24262e, #15161b) !important;
+  border-bottom: 1.5px solid var(--di-bronze) !important;
+  color: #f0d7ac !important;
+}
+.ctl-chat-tabs,
+.ctl-chat-form {
+  background: rgba(14, 15, 19, 0.96) !important;
+}
+.ctl-chat-tab {
+  background: #20232b !important;
+  border: 1px solid #484f5c !important;
+  color: #b8bec9 !important;
+}
+.ctl-chat-tab.is-active {
+  background: linear-gradient(180deg, var(--di-crimson-hi), var(--di-crimson-lo)) !important;
+  border-color: var(--di-bronze-bright) !important;
+  color: #fff3df !important;
+}
+.ctl-chat-form input,
+.acc-field input,
+.ctl-box input {
+  background: #090a0d !important;
+  border: 1.5px solid #4a515e !important;
+  color: #f2eee6 !important;
+  border-radius: 3px !important;
+  padding: 5px 8px;
+}
+.ctl-chat-form input:focus,
+.acc-field input:focus,
+.ctl-box input:focus {
+  outline: none;
+  border-color: var(--di-amber-glow) !important;
+}
+
+.ctl-parch-notice {
+  background: linear-gradient(180deg, #291815, #140b09) !important;
+  border: 2px solid var(--di-amber-glow) !important;
+  color: #ffe3ba !important;
+  box-shadow: inset 0 0 0 1px #6e2f19, 0 4px 12px rgba(0, 0, 0, 0.85) !important;
+}
+.ctl-parch-notice-close {
+  background: linear-gradient(180deg, #a64d16, #5e2708) !important;
+  border: 1px solid var(--di-bronze-bright) !important;
+  color: #fff4de !important;
+}
+
+/* Hộp lời mời thách đấu PvP Lôi Đài thời gian thực */
+.ctl-pvp-invite-box {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  pointer-events: auto;
+  padding: 8px 14px;
+  background: linear-gradient(180deg, rgba(28, 22, 24, 0.97), rgba(14, 11, 13, 0.99));
+  border: 2px solid var(--di-amber-glow);
+  box-shadow: inset 0 0 0 1px var(--di-bronze), 0 0 18px rgba(224, 77, 31, 0.45);
+  border-radius: 4px;
+  text-align: center;
+  color: #fff2dc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* 6. Toàn Bộ Modal, Sảnh Đăng Nhập, Chọn Nhân Vật & Xưởng Tạo Hình (Ngàm Thép Rèn Crimson / Olive / Iron) */
+.ctl-modal-card,
+.ctl-scroll-body,
+.gate-topbar,
+.pedestal-card,
+.ctl-downed-card,
+.ctl-starter-card,
+.ctl-ceremony-banner,
+.acc-card {
+  background: linear-gradient(180deg, rgba(25, 27, 33, 0.97), rgba(13, 14, 18, 0.99)) !important;
+  border: 2px solid var(--di-bronze) !important;
+  box-shadow:
+    inset 0 0 0 1.5px #3d434f,
+    0 0 0 2px #050608,
+    0 12px 32px rgba(0, 0, 0, 0.9) !important;
+  color: #eeece4 !important;
+}
+.ctl-scroll-cap {
+  background: linear-gradient(90deg, #1b1d22, #5e472c, #8c6b42, #5e472c, #1b1d22) !important;
+  border: 1.5px solid #2b2f38 !important;
+}
+.ctl-modal-header {
+  background: linear-gradient(90deg, #1f2229, #14161b) !important;
+  border-bottom: 2px solid var(--di-bronze) !important;
+}
+.ctl-modal-title,
+.ctl-logo-title,
+.pedestal-name,
+.ctl-cer-title {
+  color: #f3dfb8 !important;
+}
+.ctl-box {
+  background: linear-gradient(180deg, rgba(20, 22, 27, 0.94), rgba(12, 13, 17, 0.98)) !important;
+  border: 1.5px solid #3f4552 !important;
+  box-shadow: inset 0 0 0 1px #08090c !important;
+}
+.ctl-box-title {
+  color: #e8c78b !important;
+}
+.ctl-close-x {
+  background: linear-gradient(180deg, #b8561a, #6e2d08) !important;
+  border: 1.5px solid var(--di-bronze-bright) !important;
+  color: #fff6e6 !important;
+  border-radius: 3px !important;
+}
+
+/* Nút Hành Động 2 Ngàm Cánh Thép Rèn (Crimson / Olive Green / Dark Iron) */
+.ctl-btn-crimson,
+.ctl-btn-jade,
+.ctl-btn-gold,
+.ctl-parch-btn,
+.tab-btn {
+  position: relative;
+  border-radius: 3px !important;
+  font-weight: 700 !important;
+  transition: filter 120ms ease, transform 80ms ease;
+}
+
+.ctl-btn-crimson {
+  background: linear-gradient(180deg, var(--di-crimson-hi) 0%, var(--di-crimson-mid) 55%, var(--di-crimson-lo) 100%) !important;
+  border: 2px solid #9ea6b3 !important;
+  border-left: 4px solid #c7cdd6 !important;
+  border-right: 4px solid #c7cdd6 !important;
+  color: #fff6e6 !important;
+  padding: 6px 14px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #4f0909, 0 2px 6px rgba(0, 0, 0, 0.85) !important;
+}
+
+.ctl-btn-jade {
+  background: linear-gradient(180deg, var(--di-olive-hi) 0%, var(--di-olive-mid) 55%, var(--di-olive-lo) 100%) !important;
+  border: 2px solid #9ea6b3 !important;
+  border-left: 4px solid #c7cdd6 !important;
+  border-right: 4px solid #c7cdd6 !important;
+  color: #fafce8 !important;
+  box-shadow: inset 0 0 0 1px #2f3804, 0 2px 6px rgba(0, 0, 0, 0.85) !important;
+}
+
+.ctl-btn-gold,
+.ctl-parch-btn {
+  background: linear-gradient(180deg, #2d313b 0%, #1b1d24 58%, #111217 100%) !important;
+  border: 2px solid #6b7280 !important;
+  border-left: 3.5px solid #9aa2b0 !important;
+  border-right: 3.5px solid #9aa2b0 !important;
+  color: #e6dfd0 !important;
+  box-shadow: inset 0 0 0 1px #0d0e12, 0 2px 5px rgba(0, 0, 0, 0.8) !important;
+}
+
+.tab-btn {
+  background: linear-gradient(180deg, #262932, #15171c) !important;
+  border: 1.5px solid #4c5361 !important;
+  color: #b7becb !important;
+}
+.tab-btn.is-active {
+  background: linear-gradient(180deg, var(--di-crimson-hi), var(--di-crimson-lo)) !important;
+  border-color: var(--di-bronze-bright) !important;
+  color: #fff6e6 !important;
+}
+
+.ctl-btn-crimson:hover,
+.ctl-btn-jade:hover,
+.ctl-btn-gold:hover,
+.ctl-parch-btn:hover {
+  filter: brightness(1.14);
+}
+.ctl-btn-crimson:active,
+.ctl-btn-jade:active,
+.ctl-btn-gold:active {
+  transform: translateY(1px);
+}
+

@@ -86,7 +86,115 @@ export class WorldSimulation {
     this.banLongBreathTimer = 28;
     this.banLongBreathWarn = 0;
 
+    if (this.onlineHub?.onEvent) {
+      this._unsubOnline = this.onlineHub.onEvent((ev) => this._handleOnlineEvent(ev));
+    }
+
     this.loadMap(this.currentMapId);
+  }
+
+  _handleOnlineEvent(ev) {
+    if (!ev) return;
+    if (ev.type === "boss_sync") {
+      const target = this.enemies.find(
+        (e) => e.typeId === ev.typeId && `${this.onlineHub.activeMapId}:${e.spawnerId || e.typeId}` === ev.enemyKey
+      );
+      if (target && Number.isFinite(ev.hp) && ev.hp < target.hp) {
+        target.hp = Math.max(1, ev.hp);
+        target.hurtFlash = 0.1;
+      }
+    } else if (ev.type === "boss_killed") {
+      const target = this.enemies.find(
+        (e) => e.typeId === ev.typeId && `${this.onlineHub.activeMapId}:${e.spawnerId || e.typeId}` === ev.enemyKey
+      );
+      const myKey = this.onlineHub?.getMyCharKey();
+      const joined = Array.isArray(ev.contributors) && ev.contributors.includes(myKey);
+      if (target && target.hp > 0) {
+        target.hp = 0;
+        if (joined && ev.killerKey !== myKey) {
+          this._onEnemyKilled(target);
+          this.addFloatingText(this.player.x, this.player.y - 36, `Hợp Kích Hạ [${ev.enemyName}] cùng ${ev.killerName}!`, "#ffd15c");
+        }
+        const idx = this.enemies.indexOf(target);
+        if (idx >= 0) this.enemies.splice(idx, 1);
+      }
+    } else if (ev.type === "skill_cast") {
+      if (Number.isFinite(ev.x) && Number.isFinite(ev.y)) {
+        this.hitSparks.push(...createHitSparks(ev.x, ev.y - 8, ev.color || "#5ef2d6", 6, "spark"));
+        this.playerProjectiles.push({
+          x: ev.x,
+          y: ev.y - 8,
+          vx: Math.cos(ev.angle ?? 0) * 215,
+          vy: Math.sin(ev.angle ?? 0) * 215,
+          speed: 215,
+          radius: 10,
+          damage: 0,
+          pierceLeft: 1,
+          homing: false,
+          hitIds: new Set(["__remote_cosmetic__"]),
+          trail: [],
+          life: 0.45,
+          projStyle: ev.projStyle || "crescent_moon",
+          color: ev.color || "#5ef2d6",
+          secondaryColor: "#ffffff",
+          isCosmeticRemote: true,
+        });
+      }
+    } else if (ev.type === "pvp_invite") {
+      this.addFloatingText(this.player.x, this.player.y - 36, `${ev.fromName} thách đấu Lôi Đài!`, "#ff8d66");
+    } else if (ev.type === "pvp_start") {
+      this.startLivePvpMatch(ev);
+    } else if (ev.type === "pvp_hit") {
+      const myKey = this.onlineHub?.getMyCharKey();
+      if (ev.targetKey === myKey) {
+        this.player.takeDamage(ev.damage || 10, this._playerEvents());
+        this.hitSparks.push(...createHitSparks(this.player.x, this.player.y - 10, "#ff4d5a", 10, "shatter"));
+      }
+      this.onStateChange?.(this);
+    } else if (ev.type === "pvp_result") {
+      const myKey = this.onlineHub?.getMyCharKey();
+      if (ev.winnerKey === myKey) {
+        this.player.honorPoints += 180;
+        this.player.nguyenThach += 200;
+        this.sfx?.play("fusionSuccess");
+        this.addFloatingText(this.player.x, this.player.y - 40, "THẮNG LÔI ĐÀI PVP! +180 Vinh Dự · +200 Thạch", "#ffd257");
+      } else {
+        this.player.honorPoints += 40;
+        this.addFloatingText(this.player.x, this.player.y - 40, `Thua ${ev.winnerName} tại Lôi Đài! (+40 Vinh Dự)`, "#ff8d66");
+      }
+      setTimeout(() => {
+        if (this.mode === "arena") this.exitInstance();
+      }, 1700);
+      this.onStateChange?.(this);
+    } else if (ev.type === "pvp_status" || ev.type === "pvp_error") {
+      this.addFloatingText(this.player.x, this.player.y - 32, ev.message, ev.type === "pvp_error" ? "#ff6b78" : "#ffd257");
+    }
+  }
+
+  startLivePvpMatch(ev) {
+    const returnMap = this.currentMapId === "ta_gia_trai" ? "ta_gia_trai" : "ben_thuong";
+    const baseArena = WORLD_MAPS[returnMap] ?? WORLD_MAPS.ta_gia_trai;
+    const isClan = returnMap === "ta_gia_trai";
+    const arenaX = isClan ? 920 : 640;
+    const arenaY = isClan ? 356 : 430;
+    const mapDef = {
+      ...baseArena,
+      id: isClan ? "arena_clan" : "arena_shadow",
+      name: `Lôi Đài PvP · vs ${ev.opp?.name || "Đạo Hữu"}`,
+      subtitle: "Tỷ Thí Thời Gian Thực Qua Cloudflare Workers",
+      portals: [],
+    };
+    this.mode = "arena";
+    this.activeInstance = { opponent: ev.opp, mapDef, returnMap, isLivePvp: true, matchId: ev.matchId };
+    const isP1 = ev.p1?.charKey === this.onlineHub?.getMyCharKey();
+    this.player.x = isP1 ? arenaX - 48 : arenaX + 48;
+    this.player.y = isP1 ? arenaY + 20 : arenaY - 20;
+    this.player.recalculateStats(true);
+    this.enemies = [];
+    this.spawners = [];
+    this.onlineHub?.switchMap(mapDef.id, this.player);
+    this.addFloatingText(this.player.x, this.player.y - 34, `Khai Chiến PvP với ${ev.opp?.name || "Đối Thủ"}!`, "#ff5e6c");
+    this.onStateChange?.(this);
   }
 
   getMapDef() {
@@ -161,6 +269,7 @@ export class WorldSimulation {
 
     this._advanceQuest("enter_map", { mapId: mapDef.id });
     this.syncMainQuestState();
+    this.onlineHub?.switchMap?.(mapDef.id, this.player);
     this.addFloatingText(this.player.x, this.player.y - 28, mapDef.name, "#d9b25f");
     if (this.pendingAutoTravel) {
       this._continuePendingAutoTravel();
@@ -1378,11 +1487,13 @@ export class WorldSimulation {
           });
         }
         this.spawnVfx(gu.vfxKey ?? "vfx/nguyet-quang", this.player.x + Math.cos(ang) * 20, this.player.y - 8 + Math.sin(ang) * 20, { angle: ang, scale: 0.55 });
+        this.onlineHub?.sendSkillCast?.({ x: this.player.x, y: this.player.y, angle: ang, projStyle: gu.projStyle || "crescent_moon", color: gu.color || "#5ef2d6", label: gu.name });
         this.sfx?.play(gu.homing ? "blood" : "slash");
       } else if (gu.aimType === "arc") {
         this.hitSparks.push(...createHitSparks(this.player.x + Math.cos(ang) * 30, this.player.y - 8 + Math.sin(ang) * 30, gu.color || "#e69b45", 8, "spark"));
         this.spawnVfx(gu.vfxKey ?? "vfx/huyet-nguyet", this.player.x + Math.cos(ang) * 24, this.player.y - 6 + Math.sin(ang) * 24, { angle: ang, scale: 0.75 });
         this._damageInCone(this.player.x, this.player.y - 6, ang, gu.arcSpread ?? Math.PI * 0.5, gu.range ?? 100, dmg, gu);
+        this.onlineHub?.sendSkillCast?.({ x: this.player.x, y: this.player.y, angle: ang, projStyle: "boar_cleave", color: gu.color || "#e69b45", label: gu.name });
         this.sfx?.play("fire");
       } else if (gu.aimType === "aoe") {
         const dist = Math.max(24, (gu.range ?? 120) * Math.max(0.35, distanceRatio));
@@ -1391,6 +1502,7 @@ export class WorldSimulation {
         this.hitSparks.push(...createHitSparks(tx, ty, gu.color || "#ff7b39", 10, "shatter"));
         this.spawnVfx(gu.vfxKey ?? "vfx/hoa-than", tx, ty, { scale: 0.65 });
         this._damageInCircle(tx, ty, gu.radius ?? 36, dmg, gu);
+        this.onlineHub?.sendSkillCast?.({ x: tx, y: ty, angle: ang, projStyle: gu.projStyle || "fire_orb", color: gu.color || "#ff7b39", label: gu.name });
         this.sfx?.play("fire");
       }
     } else {
@@ -1463,6 +1575,15 @@ export class WorldSimulation {
     for (const e of this.enemies) {
       if (pred(e.x, e.y, e.radius)) {
         this._damageEnemy(e, dmg, gu);
+      }
+    }
+    if (this.mode === "arena" && this.activeInstance?.isLivePvp && this.onlineHub?.activePvpMatch) {
+      const oppKey = this.onlineHub.activePvpMatch.oppKey;
+      const opp = this.onlineHub.remotePlayers.get(oppKey);
+      if (opp && pred(opp.x, opp.y, 16)) {
+        this.onlineHub.sendPvpHit(dmg);
+        this.hitSparks.push(...createHitSparks(opp.x, opp.y - 12, "#ff5e6c", 8, "spark"));
+        this.addFloatingText(opp.x, opp.y - 26, `-${dmg} PvP`, "#ff5e6c");
       }
     }
   }
@@ -1548,6 +1669,9 @@ export class WorldSimulation {
     this.spawnVfx("vfx/hit-spark", e.x, e.y - 8, { scale: 0.45 });
     this.addFloatingText(e.x, e.y - 18, isCrit ? `Chí Mạng -${dmg}!` : `-${dmg}`, isCrit ? "#ff9e5e" : "#ffe082");
     this.sfx?.play("hit");
+    if (this.mode === "world" && e.ai !== "dummy") {
+      this.onlineHub?.sendEnemyHit?.(e, dmg);
+    }
 
     if (e.typeId === "coc_thao_nhan" && e.hp <= 0) {
       this._onEnemyKilled(e);
@@ -1941,6 +2065,16 @@ export class WorldSimulation {
           pr.pierceLeft -= 1;
           this._damageEnemy(e, pr.damage, pr.gu);
           if (pr.pierceLeft <= 0) break;
+        }
+      }
+      if (!pr.isCosmeticRemote && this.mode === "arena" && this.activeInstance?.isLivePvp && this.onlineHub?.activePvpMatch) {
+        const opp = this.onlineHub.remotePlayers.get(this.onlineHub.activePvpMatch.oppKey);
+        if (opp && !pr.hitIds.has(opp.char_key) && Math.hypot(opp.x - pr.x, opp.y - 8 - pr.y) <= 18 + pr.radius) {
+          pr.hitIds.add(opp.char_key);
+          pr.pierceLeft -= 1;
+          this.onlineHub.sendPvpHit(pr.damage);
+          this.hitSparks.push(...createHitSparks(opp.x, opp.y - 10, "#ff5e6c", 8, "spark"));
+          this.addFloatingText(opp.x, opp.y - 26, `-${pr.damage} PvP`, "#ff5e6c");
         }
       }
       if (pr.pierceLeft <= 0 || pr.life <= 0) this.playerProjectiles.splice(i, 1);
@@ -2685,12 +2819,17 @@ export class WorldSimulation {
 
   _renderRemotePlayer(ctx, rp) {
     const rpSheets = getCharacterSheets(rp.appearance);
-    const rpSheet = rp.isWalking ? rpSheets.run : rpSheets.idle;
+    const stName = rp.animState && rpSheets[rp.animState] ? rp.animState : rp.isWalking ? "run" : "idle";
+    const rpSheet = rpSheets[stName] ?? rpSheets.idle;
     const fi = getSheetFrameIndex(rpSheet, rp.animTime ?? this.time, true);
     drawSheetFrame(ctx, rpSheet, fi, rp.x, rp.y, { flipX: Math.cos(rp.facing ?? 0) < -0.15 });
+    const isPvpOpp = Boolean(this.activeInstance?.isLivePvp && this.onlineHub?.activePvpMatch?.oppKey === rp.char_key);
+    const hpPct = Math.max(0, Math.min(1, (rp.hp ?? 100) / Math.max(1, rp.maxHp ?? 100)));
+    plotRect(ctx, Math.round(rp.x - 16), Math.round(rp.y - 54), 32, 4, "#06080d");
+    plotRect(ctx, Math.round(rp.x - 15), Math.round(rp.y - 53), Math.max(1, Math.round(30 * hpPct)), 2, isPvpOpp ? "#ff384c" : "#2e6be6");
     ctx.save();
     ctx.font = "700 8.5px 'Be Vietnam Pro', sans-serif";
-    drawCrispPixelText(ctx, rp.name, rp.x, rp.y - 62, "#e4ebf5", "#06080d");
+    drawCrispPixelText(ctx, `${rp.name}`, rp.x, rp.y - 62, isPvpOpp ? "#ff8a8a" : rp.path_color || "#e4ebf5", "#06080d");
     ctx.restore();
   }
 

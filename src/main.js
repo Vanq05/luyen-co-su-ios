@@ -23,6 +23,7 @@ const accountModalRoot = document.getElementById("account-modal-root");
 const overlayRoot = document.getElementById("overlay-screen");
 
 const renderer = new PixelRenderer(canvas);
+window.__ctlRenderer = renderer;
 const assets = new AssetLoader();
 const sfx = new SoundFX();
 const account = new AccountManager();
@@ -262,6 +263,9 @@ function initUI() {
     onSendChat: async (msg) => {
       await onlineHub.sendChat(msg);
     },
+    onRespondPvp: (accept) => {
+      onlineHub.respondPvpInvite(accept);
+    },
   });
 
   accountModal = new AccountModal({
@@ -294,6 +298,10 @@ function initUI() {
   onlineHub.onChange(() => {
     hud?.syncOnlineFeed(onlineHub);
   });
+
+  if (account.isLoggedIn()) {
+    onlineHub.connect(player.currentMapId || "ta_gia_trai", player);
+  }
 
   input = new InputManager({
     joystick: hud.joystick,
