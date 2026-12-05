@@ -45,6 +45,8 @@ const TEXT_EXTS = new Set([
   ".gradle",
   ".properties",
   ".pro",
+  ".dart",
+  ".lock",
 ]);
 
 function isTextFile(filePath) {
@@ -121,10 +123,7 @@ function collectFiles() {
   };
 
   for (const rootFile of [
-    "index.html",
     "package.json",
-    "package-lock.json",
-    "capacitor.config.json",
     ".gitignore",
     "IPA_BUILD_GUIDE.md",
   ]) {
@@ -132,31 +131,17 @@ function collectFiles() {
   }
 
   addFile(join(ROOT, ".github", "workflows", "build-ios-ipa.yml"));
-  walk(join(ROOT, "ios-packaging"));
   walk(join(ROOT, "scripts"));
-  walk(join(ROOT, "src"));
-  walk(join(ROOT, "public"));
-  walk(join(ROOT, "ios"), (rel) =>
-    rel === "ios/App/Pods" ||
-    rel.startsWith("ios/App/Pods/") ||
-    rel === "ios/App/build" ||
-    rel.startsWith("ios/App/build/")
+  walk(join(ROOT, "flutter_app"), (rel) =>
+    rel === "flutter_app/build" ||
+    rel.startsWith("flutter_app/build/") ||
+    rel === "flutter_app/.dart_tool" ||
+    rel.startsWith("flutter_app/.dart_tool/") ||
+    rel === "flutter_app/ios" ||
+    rel.startsWith("flutter_app/ios/") ||
+    rel === "flutter_app/android" ||
+    rel.startsWith("flutter_app/android/")
   );
-  walk(join(ROOT, "android"), (rel) =>
-    rel === "android/.gradle" ||
-    rel.startsWith("android/.gradle/") ||
-    rel === "android/build" ||
-    rel.startsWith("android/build/") ||
-    rel === "android/app/build" ||
-    rel.startsWith("android/app/build/") ||
-    rel === "android/capacitor-cordova-android-plugins/build" ||
-    rel.startsWith("android/capacitor-cordova-android-plugins/build/")
-  );
-
-  // Chỉ lấy phần core cần thiết của pixelfx cho scripts/configure-ios.mjs
-  addFile(join(ROOT, "tools", "pixelfx", "package.json"));
-  walk(join(ROOT, "tools", "pixelfx", "src", "core"));
-  walk(join(ROOT, "tools", "pixelfx", "tools", "lib"));
 
   return files;
 }
@@ -336,7 +321,6 @@ async function main() {
   const artRes = await ghApi(token, `/repos/${owner}/${REPO_NAME}/actions/runs/${run.id}/artifacts`);
   const targets = [
     { artifactName: "LuyenCoSu-iOS-IPA", fileName: "LuyenCoSu.ipa", outPath: FINAL_IPA, label: "IPA (iOS)" },
-    { artifactName: "LuyenCoSu-Android-APK", fileName: "LuyenCoSu.apk", outPath: FINAL_APK, label: "APK (Android)" },
   ];
 
   mkdirSync(BUILD_DIR, { recursive: true });

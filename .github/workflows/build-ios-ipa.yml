@@ -1,4 +1,4 @@
-name: Build Mobile Packages (IPA + APK)
+name: Build Native Flutter iOS IPA
 
 on:
   push:
@@ -17,57 +17,78 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
-          node-version: "20"
+          channel: stable
+          cache: true
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Build and package LuyenCoSu.ipa
+      - name: Create iOS Runner & Configure Native Settings
+        working-directory: flutter_app
         run: |
-          sed -i '' 's/\r$//' scripts/build-ipa.sh
-          if [ "${{ inputs.unsigned || 'true' }}" = "true" ]; then
-            UNSIGNED_IPA=1 bash scripts/build-ipa.sh
-          else
-            UNSIGNED_IPA=0 bash scripts/build-ipa.sh
-          fi
+          flutter create --platforms=ios --org com.luyencosu --project-name luyen_co_su .
+          python3 - <<'PY'
+          import plistlib, pathlib
+
+          plist_path = pathlib.Path("ios/Runner/Info.plist")
+          with plist_path.open("rb") as f:
+              data = plistlib.load(f)
+
+          data["CFBundleDisplayName"] = "Luyện Cổ Sư"
+          data["CFBundleName"] = "Luyện Cổ Sư"
+          data["UIStatusBarHidden"] = True
+          data["UIViewControllerBasedStatusBarAppearance"] = False
+          data["UIRequiresFullScreen"] = True
+          data["UISupportedInterfaceOrientations"] = [
+              "UIInterfaceOrientationLandscapeLeft",
+              "UIInterfaceOrientationLandscapeRight",
+          ]
+          data["UISupportedInterfaceOrientations~ipad"] = [
+              "UIInterfaceOrientationLandscapeLeft",
+              "UIInterfaceOrientationLandscapeRight",
+          ]
+          data["NSAppTransportSecurity"] = {"NSAllowsArbitraryLoads": True}
+
+          with plist_path.open("wb") as f:
+              plistlib.dump(data, f)
+          PY
+
+          ICON_DIR="ios/Runner/Assets.xcassets/AppIcon.appiconset"
+          SRC_ICON="assets/icon.png"
+          sips -z 40 40 "$SRC_ICON" --out "$ICON_DIR/Icon-App-20x20@2x.png"
+          sips -z 60 60 "$SRC_ICON" --out "$ICON_DIR/Icon-App-20x20@3x.png"
+          sips -z 29 29 "$SRC_ICON" --out "$ICON_DIR/Icon-App-29x29@1x.png"
+          sips -z 58 58 "$SRC_ICON" --out "$ICON_DIR/Icon-App-29x29@2x.png"
+          sips -z 87 87 "$SRC_ICON" --out "$ICON_DIR/Icon-App-29x29@3x.png"
+          sips -z 80 80 "$SRC_ICON" --out "$ICON_DIR/Icon-App-40x40@2x.png"
+          sips -z 120 120 "$SRC_ICON" --out "$ICON_DIR/Icon-App-40x40@3x.png"
+          sips -z 120 120 "$SRC_ICON" --out "$ICON_DIR/Icon-App-60x60@2x.png"
+          sips -z 180 180 "$SRC_ICON" --out "$ICON_DIR/Icon-App-60x60@3x.png"
+          sips -z 20 20 "$SRC_ICON" --out "$ICON_DIR/Icon-App-20x20@1x.png"
+          sips -z 40 40 "$SRC_ICON" --out "$ICON_DIR/Icon-App-40x40@1x.png"
+          sips -z 76 76 "$SRC_ICON" --out "$ICON_DIR/Icon-App-76x76@1x.png"
+          sips -z 152 152 "$SRC_ICON" --out "$ICON_DIR/Icon-App-76x76@2x.png"
+          sips -z 167 167 "$SRC_ICON" --out "$ICON_DIR/Icon-App-83.5x83.5@2x.png"
+          sips -z 1024 1024 "$SRC_ICON" --out "$ICON_DIR/Icon-App-1024x1024@1x.png"
+
+      - name: Pub Get & Dart Analyze
+        working-directory: flutter_app
+        run: |
+          flutter pub get
+          dart analyze --no-fatal-infos
+
+      - name: Build Native Release iOS App & Package Unsigned IPA
+        working-directory: flutter_app
+        run: |
+          flutter build ios --release --no-codesign
+          rm -rf ../build
+          mkdir -p ../build/Payload
+          cp -R build/ios/iphoneos/Runner.app ../build/Payload/Runner.app
+          cd ../build
+          zip -qry LuyenCoSu.ipa Payload
 
       - name: Upload LuyenCoSu.ipa Artifact
         uses: actions/upload-artifact@v4
         with:
           name: LuyenCoSu-iOS-IPA
           path: build/LuyenCoSu.ipa
-
-  build-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "21"
-          cache: "gradle"
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Build and sign LuyenCoSu.apk
-        run: |
-          sed -i 's/\r$//' scripts/build-apk.sh
-          bash scripts/build-apk.sh
-
-      - name: Upload LuyenCoSu.apk Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: LuyenCoSu-Android-APK
-          path: build/LuyenCoSu.apk
